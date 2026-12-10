@@ -121,7 +121,13 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions** 에 넣�
 
 사이트 함수는 KV에 값이 있으면 그 토큰을, 없으면 `INSTAGRAM_ACCESS_TOKEN` 환경 변수를 사용합니다. 그래서 첫 토큰은 환경 변수에 두고, 갱신 이후에는 KV 또는 Vercel 환경 변수가 새 값으로 바뀝니다. 로그에는 토큰을 출력하지 않습니다.
 
-## Cloudflare Pages
+## Cloudflare (Workers)
+
+지금은 Cloudflare **Workers** 프로젝트 `farmus-kr` 로 배포합니다. `main` 에 반영되면 자동으로 빌드(`npm run build`)와 배포(`npx wrangler deploy`)가 됩니다. 정적 페이지는 `dist/`, 게시판 API와 글 페이지는 `worker/index.js` 가 D1 데이터베이스 `farmus` 와 함께 처리합니다. 관리자 비밀번호는 Worker의 **설정 → 변수 및 비밀** 에 `ADMIN_PASSWORD`, `SESSION_SECRET` 를 "비밀(Secret)"로 넣습니다.
+
+아래는 예전 Pages 방식 안내입니다.
+
+## Cloudflare Pages (예전 방식)
 
 1. Cloudflare에 로그인하고 **Workers & Pages → Create → Pages → Connect to Git** 을 선택합니다.
 2. 이 저장소를 연결합니다.

@@ -1,6 +1,13 @@
-name = "farmus"
+# Cloudflare Workers (정적 파일 + 게시판 API). 이름은 Cloudflare의 Worker 프로젝트 이름과 같아야 합니다.
+name = "farmus-kr"
+main = "worker/index.js"
 compatibility_date = "2024-12-01"
-pages_build_output_dir = "dist"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/story/p/*", "/story/n/*"]
 
 [[d1_databases]]
 binding = "DB"
