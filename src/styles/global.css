@@ -123,6 +123,27 @@ textarea {
   margin-left: auto;
 }
 
+.header-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--color-forest);
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.header-call:hover {
+  background: #05251c;
+}
+
 .nav-link {
   display: inline-flex;
   align-items: center;
@@ -1022,6 +1043,13 @@ details.faq-item summary {
 @media (max-width: 1080px) {
   .nav-toggle {
     display: inline-flex;
+    order: 3;
+    margin-left: 0;
+  }
+
+  .header-call {
+    order: 2;
+    margin-left: auto;
   }
 
   .site-nav {
@@ -1130,6 +1158,25 @@ details.faq-item summary {
 
   .logo img {
     height: 26px;
+  }
+
+  .header-call {
+    min-height: 40px;
+    padding: 0 0.85rem;
+    font-size: 14px;
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .header-call {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .header-call-num {
+    display: none;
   }
 }
 
