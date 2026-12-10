@@ -1,0 +1,91 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { companyName, contact } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+}
+
+const { title, description, image = "/brand/logo-green.png", noindex = false } = Astro.props;
+const fullTitle = title === "홈" ? "팜어스 주식회사 — 농업매니지먼트" : `${title} | 팜어스 주식회사`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: companyName,
+  alternateName: ["Farmus Inc.", "팜어스"],
+  url: "https://www.farmus.kr",
+  taxID: contact.businessNumber,
+  telephone: "+82-10-5238-7633",
+  employee: {
+    "@type": "Person",
+    name: contact.representative,
+    jobTitle: "대표자",
+  },
+  logo: new URL("/brand/logo-green.png", Astro.site).href,
+  address: [
+    {
+      "@type": "PostalAddress",
+      streetAddress: "역삼로 140 청암빌딩 3층",
+      addressLocality: "강남구",
+      addressRegion: "서울",
+      addressCountry: "KR",
+    },
+    {
+      "@type": "PostalAddress",
+      streetAddress: "안성면 덕산로 269",
+      addressLocality: "무주군",
+      addressRegion: "전북",
+      addressCountry: "KR",
+    },
+  ],
+  sameAs: [
+    "https://www.youtube.com/@farmuskr",
+    "https://www.instagram.com/farmuskr",
+    "https://www.facebook.com/us.farm.1",
+    "https://cafe.naver.com/farmakers",
+  ],
+};
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical.href} />
+    <meta name="theme-color" content="#009850" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content="팜어스 주식회사" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={ogImage.href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&display=swap" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <Header />
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

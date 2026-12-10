@@ -1,0 +1,39 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import StoryNav from "../../components/StoryNav.astro";
+import YouTube from "../../components/YouTube.astro";
+import youtube from "../../data/youtube.json";
+import videos from "../../data/videos.json";
+
+const description = "팜어스 유튜브의 최근 영상과 브랜드 스토리 아카이브입니다.";
+---
+
+<Base title="FARMUS TV" description={description}>
+  <PageHero
+    en="Farmus TV"
+    title="영상으로 보는 농사와 브랜드"
+    lede="위는 유튜브 채널의 최근 영상이고, 아래는 브랜드를 설명하던 스토리 영상입니다. 채널 주소는 youtube.com/@farmuskr 입니다."
+    crumbs={[{ href: "/story", label: "이야기" }, { label: "FARMUS TV" }]}
+  />
+  <StoryNav />
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <h2>최근 영상</h2>
+      <div class="shorts-grid">
+        {youtube.map((video) => (
+          <YouTube variant="short" id={video.id} title={video.title} date={video.published} />
+        ))}
+      </div>
+      <h2 style="margin-top:2.2rem">브랜드 스토리 아카이브</h2>
+      <div class="cards cards-2">
+        {videos.tv.map((video) => (
+          <article>
+            <YouTube id={video.youtube} title={video.title} />
+            {video.text && <p class="muted">{video.text.slice(0, 180)}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,166 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { companyName, contact } from "../lib/site";
+import company from "../data/company.json";
+
+const description = "팜어스 주식회사의 비전, 2025년 상호 변경, 상표등록, 서울 본사와 무주 지사 안내입니다.";
+---
+
+<Base title="회사소개" description={description} image={company.certs[5]?.images[0]?.src}>
+  <PageHero
+    en="About"
+    title="농업을 경영하는 회사"
+    lede="팜(FARM, 농장)과 어스(US, 우리)를 겹친 이름입니다. 생산자의 밭과 먹는 사람의 식탁을 한 체계로 봅니다."
+    crumbs={[{ label: "회사소개" }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div class="prose">
+        <h2>비전</h2>
+        <p>
+          팜어스는 좋은 농산물을 포장만 하는 회사가 아닙니다. 재배를 살피고, 가공과 품질을 맞추고, 이름과 상표를 붙인 뒤, 판매할 곳까지 정하는 농업매니지먼트 회사입니다.
+        </p>
+        <p>
+          고객의 시간과 식탁에 남을 이야기를 만드는 일은 계속됩니다. 그 일의 순서를 생산에서 유통으로 다시 적어 두었습니다.
+        </p>
+        <p>
+          <a class="more" href="/story/organic">ORGANIC STORY 24편에서 이 생각이 어떻게 시작됐는지 읽을 수 있습니다.</a>
+        </p>
+      </div>
+      <div class="gallery contain">
+        {company.intro.slice(0, 4).map((image) => (
+          <figure>
+            <img src={image.src} alt={image.alt} width={image.w} height={image.h} loading="lazy" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">History</p>
+          <h2>이름과 기록</h2>
+        </div>
+      </div>
+      <ol class="flow">
+        <li>
+          <span class="flow-index">2016</span>
+          <h3>고흥해풍쌀 출원</h3>
+          <p>상표등록증 기준 출원일은 2016년 12월 1일, 등록일은 2018년 3월 2일입니다.</p>
+        </li>
+        <li>
+          <span class="flow-index">연재</span>
+          <h3>ORGANIC STORY</h3>
+          <p>농업 교육, 현장, 유기농, 브랜드 개발의 과정이 24편으로 남아 있습니다.</p>
+        </li>
+        <li>
+          <span class="flow-index">04.25</span>
+          <h3>팜어스 주식회사</h3>
+          <p>2025년 4월 25일 팜어스 농업회사법인 주식회사에서 팜어스 주식회사, 영문 Farmus Inc.로 상호를 변경했습니다.</p>
+        </li>
+        <li>
+          <span class="flow-index">공고</span>
+          <h3>www.farmus.kr</h3>
+          <p>회사 공고는 이 홈페이지에 올립니다. 전산 장애가 있으면 전북일보에 게재합니다.</p>
+        </li>
+      </ol>
+      <p class="cluster"><a class="more" href="/story/notices/rename-2025">2025년 4월 25일 결의문 보기</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="display:grid;gap:1.4rem">
+      <div>
+        <p class="eyebrow">Company</p>
+        <h2>법인 정보</h2>
+        <p class="muted">정관상 사업 목적은 농식품의 생산·가공·유통·브랜드와 함께 지역 시설, 로컬 크리에이터 매니지먼트까지 넓혀져 있습니다. 조문 전문은 공지에 있습니다.</p>
+      </div>
+      <table class="info-table">
+        <tbody>
+          <tr><th>상호</th><td>{companyName}</td></tr>
+          <tr><th>대표자</th><td>{contact.representative}</td></tr>
+          <tr><th>사업자등록번호</th><td>{contact.businessNumber}</td></tr>
+          <tr><th>영문</th><td>Farmus Inc.</td></tr>
+          <tr><th>변경일</th><td>2025년 4월 25일</td></tr>
+          <tr><th>이전 상호</th><td>팜어스 농업회사법인 주식회사</td></tr>
+          <tr><th>전화</th><td><a href={contact.phoneHref}>{contact.phone}</a></td></tr>
+          <tr><th>본사</th><td>{contact.hq}</td></tr>
+          <tr><th>지사</th><td>{contact.branch}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Marks</p>
+          <h2>인증과 상표</h2>
+          <p class="muted">기존 사이트에 공개되어 있던 상표등록증과 대회 자료입니다.</p>
+        </div>
+      </div>
+      <div class="cards">
+        {company.certs.map((cert) => (
+          <article class="card">
+            <div class="card-media contain">
+              {cert.images[0] && <img src={cert.images[0].src} alt={cert.title} width={cert.images[0].w} height={cert.images[0].h} loading="lazy" />}
+            </div>
+            <div class="card-body"><h3>{cert.title}</h3></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Locations</p>
+          <h2>오시는 길</h2>
+        </div>
+      </div>
+      <div class="place-grid">
+        <article class="place">
+          <p class="eyebrow">Headquarters</p>
+          <h3>서울 본사</h3>
+          <p>{contact.hq}</p>
+          <p><a class="more" href={contact.hqMap} target="_blank" rel="noopener noreferrer">네이버 지도</a></p>
+        </article>
+        <article class="place">
+          <p class="eyebrow">Branch</p>
+          <h3>무주 지사</h3>
+          <p>{contact.branch}</p>
+          <p><a class="more" href={contact.branchMap} target="_blank" rel="noopener noreferrer">네이버 지도</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {company.intro.length > 0 && (
+    <section class="section band">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Archive</p>
+            <h2>회사소개서</h2>
+            <p class="muted">이전 사이트에 올려 둔 회사소개서 그림입니다.</p>
+          </div>
+        </div>
+        <div class="gallery">
+          {company.intro.map((image) => (
+            <figure>
+              <img src={image.src} alt={image.alt} width={image.w} height={image.h} loading="lazy" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

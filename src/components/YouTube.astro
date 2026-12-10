@@ -1,0 +1,49 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  date?: string;
+  variant?: "wide" | "short";
+}
+const { id, title, date = "", variant = "wide" } = Astro.props;
+const thumb = variant === "short"
+  ? `https://i.ytimg.com/vi/${id}/oar2.jpg`
+  : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const fallback = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const dateLabel = date ? date.replaceAll("-", ".") : "";
+---
+
+<figure class:list={["yt-card", variant === "short" && "short"]}>
+  <button class="yt" type="button" data-yt={id} aria-label={`${title} 재생`}>
+    <img src={thumb} data-fallback={fallback} alt="" width="405" height="720" loading="lazy" />
+    <span class="yt-play" aria-hidden="true"></span>
+  </button>
+  <figcaption>{title}</figcaption>
+  {dateLabel && <span class="yt-date">{dateLabel}</span>}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>(".yt img[data-fallback]").forEach((img) => {
+    img.addEventListener("error", () => {
+      const fallback = img.dataset.fallback;
+      if (!fallback || img.src.endsWith(fallback)) return;
+      img.src = fallback;
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".yt").forEach((button) => {
+    if (button.dataset.bound === "1") return;
+    button.dataset.bound = "1";
+    button.addEventListener("click", () => {
+      const id = button.dataset.yt;
+      if (!id || button.classList.contains("playing")) return;
+      button.classList.add("playing");
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+      frame.title = button.getAttribute("aria-label") || "YouTube";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      frame.allowFullscreen = true;
+      button.append(frame);
+    });
+  });
+</script>

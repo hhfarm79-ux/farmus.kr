@@ -1,0 +1,26 @@
+{
+  "name": "farmus",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "팜어스 주식회사 공식 사이트. Static site for www.farmus.kr.",
+  "scripts": {
+    "dev": "astro dev --host 0.0.0.0 --port 43123",
+    "youtube": "node scripts/fetch-youtube.mjs",
+    "build": "node scripts/fetch-youtube.mjs && astro build && node scripts/copy-content-css.mjs",
+    "db:apply": "wrangler d1 migrations apply farmus --local",
+    "pages": "wrangler pages dev dist --d1=DB --local --ip 127.0.0.1 --port 43124",
+    "preview": "astro preview --host 0.0.0.0 --port 43123",
+    "prepare:content": "node scripts/prepare-legacy.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.4.14",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}

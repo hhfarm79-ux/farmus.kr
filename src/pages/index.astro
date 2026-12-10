@@ -1,0 +1,156 @@
+---
+import Base from "../layouts/Base.astro";
+import YouTube from "../components/YouTube.astro";
+import SnsIcons from "../components/SnsIcons.astro";
+import { steps, contact, sns } from "../lib/site";
+import brands from "../data/brands.json";
+import organic from "../data/organic.json";
+import youtube from "../data/youtube.json";
+
+const mosaic = [brands[0], brands[1], brands[2]].map((brand) => brand.images[0]).filter(Boolean);
+const stories = [...organic].slice(-3).reverse();
+const latest = youtube.slice(0, 5);
+const description = "팜어스 주식회사는 재배 관리부터 가공·품질, 패키지·브랜딩, 판매·유통까지 잇는 농업매니지먼트 회사입니다.";
+---
+
+<Base title="홈" description={description} image={mosaic[0]?.src}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Farmus Inc. · 농업매니지먼트</p>
+        <h1>재배에서 식탁까지,<br />농업을 경영합니다.</h1>
+        <p class="lede">
+          팜어스 주식회사는 농가와 함께 재배를 살피고, 가공과 품질을 맞추고, 브랜드를 만든 뒤 판매와 유통까지 이어 주는 회사입니다.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="/system">생산·유통 보기</a>
+          <a class="btn btn-line" href="/brand">브랜드</a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>본사</dt><dd>서울 강남</dd></div>
+          <div><dt>지사</dt><dd>전북 무주</dd></div>
+          <div><dt>주요 브랜드</dt><dd>6</dd></div>
+        </dl>
+      </div>
+      <div class="mosaic" aria-hidden="true">
+        {mosaic.map((image) => (
+          <img src={image.src} alt="" width={image.w} height={image.h} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" id="flow">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">System</p>
+          <h2>생산에서 유통까지</h2>
+          <p class="muted">네 단계를 한 체계로 관리합니다.</p>
+        </div>
+        <a class="more" href="/system">단계별로 보기</a>
+      </div>
+      <ol class="flow">
+        {steps.map((step, index) => (
+          <li>
+            <span class="flow-index">0{index + 1}</span>
+            <span class="step-en">{step.en}</span>
+            <h3>{step.ko}</h3>
+            <p>{step.teaser}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="brands">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Brand</p>
+          <h2>팜어스의 브랜드</h2>
+          <p class="muted">산지와 작물이 이름이 된 여섯 브랜드입니다.</p>
+        </div>
+        <a class="more" href="/brand">전체 브랜드</a>
+      </div>
+      <div class="cards">
+        {brands.map((brand) => (
+          <a class="card" href={`/brand/${brand.slug}`}>
+            <div class="card-media contain">
+              {brand.images[0] && <img src={brand.images[0].src} alt="" width={brand.images[0].w} height={brand.images[0].h} />}
+            </div>
+            <div class="card-body">
+              <span class="card-en">{brand.en}</span>
+              <h3>{brand.name}</h3>
+              <p class="muted">{brand.goods}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Organic Story</p>
+          <h2>농사에서 브랜드가 되기까지</h2>
+          <p class="muted">24편의 연재가 회사의 출발을 적어 두었습니다.</p>
+        </div>
+        <a class="more" href="/story/organic">24편 읽기</a>
+      </div>
+      <div class="cards">
+        {stories.map((episode) => (
+          <a class="card" href={`/story/organic/${episode.num}`}>
+            <div class="card-media">
+              {episode.images[0] && <img src={episode.images[0].src} alt="" width={episode.images[0].w} height={episode.images[0].h} />}
+            </div>
+            <div class="card-body">
+              <span class="card-en">{episode.num}</span>
+              <h3>{episode.title}</h3>
+              <p class="muted">{episode.excerpt}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sns">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Community</p>
+          <h2>요즘의 팜어스</h2>
+          <p class="muted">유튜브의 최근 영상과 인스타그램, 페이스북, 네이버 카페로 이어집니다.</p>
+        </div>
+        <a class="more" href="/community">소통 페이지</a>
+      </div>
+      <div class="shorts-grid">
+        {latest.map((video) => <YouTube variant="short" id={video.id} title={video.title} date={video.published} />)}
+      </div>
+      <div class="panel" style="margin-top:1.4rem">
+          <p class="eyebrow">Instagram · Facebook · Cafe</p>
+          <h3>@farmuskr</h3>
+          <p class="muted">인스타그램 피드는 토큰을 연결하면 소통 페이지에 최근 사진이 붙습니다. 지금은 각 채널로 바로 갈 수 있습니다.</p>
+          <SnsIcons tone="dark" />
+          <p><a class="more" href={sns[3].href} target="_blank" rel="noopener noreferrer">네이버 카페 참여하기</a></p>
+        </div>
+    </div>
+  </section>
+
+  <section class="section band-forest">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow" style="color:#b7ebcf">Contact</p>
+        <h2>같이 만들 농사와 상품이 있으면 연락 주세요.</h2>
+        <p class="lede"><a href={contact.phoneHref}>{contact.phone}</a></p>
+        <div class="hero-actions">
+          <a class="btn btn-light" href={contact.phoneHref}>전화 문의</a>
+        </div>
+      </div>
+      <p class="lede">본사 {contact.hq}<br />지사 {contact.branch}</p>
+    </div>
+  </section>
+</Base>

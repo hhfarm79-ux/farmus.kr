@@ -1,0 +1,44 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Crumbs from "../../../components/Crumbs.astro";
+import StoryNav from "../../../components/StoryNav.astro";
+import organic from "../../../data/organic.json";
+
+export function getStaticPaths() {
+  return organic.map((episode) => ({ params: { num: episode.num } }));
+}
+
+const index = organic.findIndex((episode) => episode.num === Astro.params.num);
+const episode = organic[index];
+if (!episode) throw new Error("missing episode");
+const prev = index > 0 ? organic[index - 1] : undefined;
+const next = index < organic.length - 1 ? organic[index + 1] : undefined;
+const paragraphs = episode.text.split(/\n\n+/).filter(Boolean);
+---
+
+<Base title={`${episode.num}. ${episode.title}`} description={episode.excerpt} image={episode.images[0]?.src}>
+  <header class="page-hero">
+    <div class="wrap">
+      <Crumbs items={[{ href: "/story", label: "이야기" }, { href: "/story/organic", label: "ORGANIC STORY" }, { label: episode.num }]} />
+      <p class="eyebrow">Organic Story {episode.num}</p>
+      <h1>{episode.title}</h1>
+    </div>
+  </header>
+  <StoryNav />
+  <article class="section" style="padding-top:0">
+    <div class="wrap prose">
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <div class="wrap gallery" style="margin-top:1.5rem">
+      {episode.images.map((image) => (
+        <figure>
+          <img src={image.src} alt={episode.title} width={image.w} height={image.h} loading="lazy" />
+        </figure>
+      ))}
+    </div>
+    <div class="wrap pager">
+      {prev ? <a href={`/story/organic/${prev.num}`}>이전 · {prev.num} {prev.title}</a> : <span></span>}
+      {next ? <a href={`/story/organic/${next.num}`}>다음 · {next.num} {next.title}</a> : <span></span>}
+    </div>
+  </article>
+</Base>

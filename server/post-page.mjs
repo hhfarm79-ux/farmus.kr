@@ -1,0 +1,72 @@
+import { renderMarkdown } from "./posts.mjs";
+
+const NAV = [
+  ["/about", "ABOUT"],
+  ["/management", "MANAGEMENT"],
+  ["/system", "SYSTEM"],
+  ["/brand", "BRAND"],
+  ["/story", "STORY"],
+  ["/community", "COMMUNITY"],
+];
+
+export async function renderPostPage(context, board) {
+  const db = context.env.DB;
+  let slug = context.params.slug;
+  try { slug = decodeURIComponent(slug); } catch { /* already decoded */ }
+  if (!db) return new Response("데이터베이스가 연결되지 않았습니다.", { status: 500 });
+  const row = await db.prepare("SELECT * FROM posts WHERE board = ? AND slug = ? AND published = 1").bind(board, slug).first();
+  if (!row) return new Response("글을 찾을 수 없습니다.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const back = board === "notice" ? "/story/notices" : "/story/organic";
+  const backLabel = board === "notice" ? "공지사항" : "이야기";
+  const cover = row.cover ? `<figure class="cover"><img src="${escapeAttr(row.cover)}" alt=""></figure>` : "";
+  const html = `<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeAttr(row.title)} | 팜어스 주식회사</title>
+  <meta name="description" content="${escapeAttr(row.excerpt)}">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/content.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-bar">
+      <a class="logo" href="/"><img src="/brand/logo-white.png" width="126" height="42" alt="farmus"></a>
+      <nav class="site-nav" aria-label="주요">
+        ${NAV.map(([href, en]) => `<a class="nav-link" href="${href}">${en}</a>`).join("")}
+      </nav>
+    </div>
+  </header>
+  <main class="site-main">
+    <header class="page-hero">
+      <div class="wrap">
+        <nav class="crumbs"><a href="/">홈</a> <span>/</span> <a href="${back}">${backLabel}</a> <span>/</span> <span>${escapeHtml(row.title)}</span></nav>
+        <p class="eyebrow">${escapeHtml(row.category || board)}</p>
+        <h1>${escapeHtml(row.title)}</h1>
+      </div>
+    </header>
+    <article class="section" style="padding-top:0">
+      <div class="wrap prose">
+        ${cover}
+        ${renderMarkdown(row.body)}
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap legal">
+      <span>© ${new Date().getFullYear()} 팜어스 주식회사 · <a href="tel:+821052387633">010-5238-7633</a></span>
+      <a href="/">홈으로</a>
+    </div>
+  </footer>
+</body>
+</html>`;
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+}
+
+function escapeHtml(value) {
+  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+function escapeAttr(value) {
+  return escapeHtml(value).replaceAll('"', "&quot;");
+}

@@ -1,0 +1,55 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import StoryNav from "../../components/StoryNav.astro";
+import organic from "../../data/organic.json";
+import videos from "../../data/videos.json";
+import company from "../../data/company.json";
+
+const description = "ORGANIC STORY 24편, Farm & Farmers, FARMUS TV, 공지사항. 팜어스의 이야기입니다.";
+---
+
+<Base title="이야기" description={description} image={organic[0]?.images[0]?.src}>
+  <PageHero
+    en="Story"
+    title="농사와 사람이 먼저입니다"
+    lede="패키지보다 앞에 있던 기록입니다. 연재, 농가 영상, 브랜드 영상, 회사 공지를 한곳에 모았습니다."
+    crumbs={[{ label: "이야기" }]}
+  />
+  <StoryNav />
+  <section class="section" style="padding-top:0">
+    <div class="wrap cards cards-2">
+      <a class="card" href="/story/organic">
+        <div class="card-media">
+          {organic[0]?.images[0] && <img src={organic[0].images[0].src} alt="" />}
+        </div>
+        <div class="card-body">
+          <span class="card-en">24 episodes</span>
+          <h2>ORGANIC STORY</h2>
+          <p class="muted">농업 교육에서 곶감 상표까지, 번호가 매겨진 24편입니다.</p>
+        </div>
+      </a>
+      <a class="card" href="/story/farmers">
+        <div class="card-body">
+          <span class="card-en">{videos.farmers.length} films</span>
+          <h2>Farm & Farmers</h2>
+          <p class="muted">사과, 감귤, 포도, 홍삼 농가와 함께 찍은 영상입니다.</p>
+        </div>
+      </a>
+      <a class="card" href="/story/tv">
+        <div class="card-body">
+          <span class="card-en">FARMUS TV</span>
+          <h2>영상</h2>
+          <p class="muted">최근 농식품 소식과, 브랜드를 설명하던 스토리 영상입니다.</p>
+        </div>
+      </a>
+      <a class="card" href="/story/notices">
+        <div class="card-body">
+          <span class="card-en">{company.notice.date}</span>
+          <h2>공지사항</h2>
+          <p class="muted">{company.notice.title}</p>
+        </div>
+      </a>
+    </div>
+  </section>
+</Base>

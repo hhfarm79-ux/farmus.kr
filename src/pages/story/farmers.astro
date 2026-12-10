@@ -1,0 +1,28 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import StoryNav from "../../components/StoryNav.astro";
+import YouTube from "../../components/YouTube.astro";
+import videos from "../../data/videos.json";
+
+const description = "팜어스가 농가와 함께 만든 Farm & Farmers 영상입니다.";
+---
+
+<Base title="Farm & Farmers" description={description}>
+  <PageHero
+    en="Farm & Farmers"
+    title="농가와 찍은 기록"
+    lede="사과, 감귤, 포도, 홍삼, 유기농 마켓과 피자 교실까지. 이전 FARMUS TV의 농가 영상을 모았습니다."
+    crumbs={[{ href: "/story", label: "이야기" }, { label: "Farm & Farmers" }]}
+  />
+  <StoryNav />
+  <section class="section" style="padding-top:0">
+    <div class="wrap cards cards-2">
+      {videos.farmers.map((video) => (
+        <article class="card">
+          <YouTube id={video.youtube} title={video.title} />
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

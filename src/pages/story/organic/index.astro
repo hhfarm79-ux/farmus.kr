@@ -1,0 +1,35 @@
+---
+import Base from "../../../layouts/Base.astro";
+import PageHero from "../../../components/PageHero.astro";
+import StoryNav from "../../../components/StoryNav.astro";
+import organic from "../../../data/organic.json";
+
+const description = "팜어스 ORGANIC STORY 24편. 농업 현장에서 브랜드가 만들어지기까지의 연재입니다.";
+---
+
+<Base title="ORGANIC STORY" description={description} image={organic[0]?.images[0]?.src}>
+  <PageHero
+    en="Organic Story"
+    title="스물네 편의 농사 일지"
+    lede="이전 사이트의 ORGANIC STORY를 순서대로 옮겼습니다. 각 편은 글과 당시의 그림으로 이루어져 있습니다."
+    crumbs={[{ href: "/story", label: "이야기" }, { label: "ORGANIC STORY" }]}
+  />
+  <StoryNav />
+  <section class="section" style="padding-top:0">
+    <div class="wrap cards" data-live-board="story" data-live-category="organic">
+      {organic.map((episode) => (
+        <a class="card" href={`/story/organic/${episode.num}`}>
+          <div class="card-media">
+            {episode.images[0] && <img src={episode.images[0].src} alt="" width={episode.images[0].w} height={episode.images[0].h} loading="lazy" />}
+          </div>
+          <div class="card-body">
+            <span class="card-en">{episode.num}</span>
+            <h2>{episode.title}</h2>
+            <p class="muted">{episode.excerpt}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<script src="../../../scripts/live-board.js"></script>

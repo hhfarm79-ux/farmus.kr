@@ -1,0 +1,64 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import { steps } from "../lib/site";
+import brands from "../data/brands.json";
+import organic from "../data/organic.json";
+
+const photos = [
+  [organic[0]?.images[0], organic[3]?.images[0]].filter(Boolean),
+  [brands[0]?.products[0]?.images[0], brands[2]?.products[0]?.images[0]].filter(Boolean),
+  [brands[0]?.images[0], brands[1]?.images[0]].filter(Boolean),
+  [brands[3]?.products[0]?.images[0], brands[4]?.images[0]].filter(Boolean),
+];
+const description = "재배 관리, 가공·품질, 패키지·브랜딩, 판매·유통으로 이어지는 팜어스의 생산·유통 체계입니다.";
+---
+
+<Base title="생산·유통" description={description} image={organic[0]?.images[0]?.src}>
+  <PageHero
+    en="System"
+    title="밭에서 식탁까지의 네 칸"
+    lede="순서를 바꾸지 않습니다. 재배를 보고, 먹을 수 있는 형태로 맞추고, 이름을 붙인 다음, 파는 곳까지 정합니다."
+    crumbs={[{ label: "생산·유통" }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap flow-full">
+      {steps.map((step, index) => (
+        <article class="step-block" id={`step-${index + 1}`}>
+          <div>
+            <span class="flow-index">0{index + 1}</span>
+            <span class="step-en">{step.en}</span>
+            <h2>{step.ko}</h2>
+          </div>
+          <p class="lede">{step.body}</p>
+          <div class="step-photos">
+            {photos[index]?.map((image) => (
+              <img src={image.src} alt={image.alt} width={image.w} height={image.h} loading="lazy" />
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Next</p>
+        <h2>사례는 매니지먼트 안에 있습니다</h2>
+        <p class="lede">패키지와 네이밍은 농업매니지먼트 사례로 모아 두었습니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="/management">개발 사례</a>
+        </div>
+      </div>
+      <ul class="points">
+        <li>고흥 · 쌀</li>
+        <li>산청 · 곶감</li>
+        <li>진안 · 홍삼</li>
+        <li>청정 지역 · 표고</li>
+        <li>과일칩 · 과채즙</li>
+      </ul>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,32 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import brands from "../../data/brands.json";
+
+const description = "고흥해풍쌀, 산청곶감, Fruit Kid, OXXO, MR.CHEF, 톨 1614. 팜어스의 브랜드입니다.";
+---
+
+<Base title="브랜드" description={description} image={brands[1]?.images[0]?.src}>
+  <PageHero
+    en="Brand"
+    title="산지가 이름이 된 브랜드"
+    lede="여섯 브랜드는 쌀, 곶감, 과일, 홍삼, 표고, 잡곡에서 출발합니다."
+    crumbs={[{ label: "브랜드" }]}
+  />
+  <section class="section" style="padding-top:0">
+    <div class="wrap cards cards-2">
+      {brands.map((brand) => (
+        <a class="card" href={`/brand/${brand.slug}`}>
+          <div class="card-media contain">
+            {brand.images[0] && <img src={brand.images[0].src} alt="" width={brand.images[0].w} height={brand.images[0].h} />}
+          </div>
+          <div class="card-body">
+            <span class="card-en">{brand.en}</span>
+            <h2>{brand.name}</h2>
+            <p class="muted">{brand.summary}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

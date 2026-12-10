@@ -1,0 +1,90 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import YouTube from "../../components/YouTube.astro";
+import brands from "../../data/brands.json";
+
+export function getStaticPaths() {
+  return brands.map((brand) => ({ params: { slug: brand.slug } }));
+}
+
+const brand = brands.find((item) => item.slug === Astro.params.slug);
+if (!brand) throw new Error("missing brand");
+---
+
+<Base title={brand.name} description={brand.summary} image={brand.images[0]?.src}>
+  <PageHero
+    en={brand.en}
+    title={brand.name}
+    lede={brand.summary}
+    crumbs={[{ href: "/brand", label: "브랜드" }, { label: brand.name }]}
+  />
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <ul class="points">
+          {brand.points.map((point) => <li>{point}</li>)}
+        </ul>
+        <p class="muted">상표 {brand.trademark}<br />개발 상품 {brand.goods}</p>
+        <div class="hero-actions">
+          <a class="btn btn-line" href="/management">개발 사례</a>
+        </div>
+      </div>
+      {brand.youtube && <YouTube id={brand.youtube} title={`${brand.name} 영상`} />}
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <h2>브랜드 자료</h2>
+      <div class="gallery contain">
+        {brand.images.map((image) => (
+          <figure>
+            <img src={image.src} alt={brand.name} width={image.w} height={image.h} loading="lazy" />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-live-board="brand" data-live-category={brand.slug} data-live-hide-empty="1" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Notes</p>
+          <h2>브랜드 글</h2>
+        </div>
+      </div>
+      <div class="cards" data-live-cards></div>
+    </div>
+  </section>
+
+  {brand.products.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Products</p>
+            <h2>구성되어 있던 상품</h2>
+            <p class="muted">이전 상품 소개에 있던 구성입니다.</p>
+          </div>
+        </div>
+        <div class="cards">
+          {brand.products.map((product) => (
+            <article class="card">
+              <div class="card-media contain">
+                {product.images[0] && <img src={product.images[0].src} alt={product.title} width={product.images[0].w} height={product.images[0].h} loading="lazy" />}
+              </div>
+              <div class="card-body">
+                <h3>{product.title}</h3>
+                {product.text && <p class="muted">{product.text}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+<script src="../../scripts/live-board.js"></script>

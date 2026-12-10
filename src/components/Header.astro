@@ -1,0 +1,45 @@
+---
+import { nav } from "../lib/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+function current(href: string) {
+  return path === href || path.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header">
+  <div class="wrap header-bar">
+    <a class="logo" href="/" aria-label="팜어스 홈">
+      <img src="/brand/logo-white.png" width="126" height="42" alt="farmus" />
+    </a>
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel">
+      메뉴
+    </button>
+    <nav id="nav-panel" class="site-nav" aria-label="주요">
+      {
+        nav.map((item) => (
+          <a class="nav-link" href={item.href} aria-current={current(item.href) ? "page" : undefined}>
+            {item.en}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#nav-toggle");
+  const panel = document.querySelector<HTMLElement>("#nav-panel");
+
+  function setOpen(open: boolean) {
+    panel?.classList.toggle("open", open);
+    toggle?.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.classList.toggle("nav-open", open);
+  }
+
+  toggle?.addEventListener("click", () => setOpen(!panel?.classList.contains("open")));
+  panel?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setOpen(false);
+  });
+</script>

@@ -1,0 +1,21 @@
+---
+import { storyNav } from "../lib/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+function current(href: string) {
+  if (href === "/story") return path === "/story";
+  return path === href || path.startsWith(`${href}/`);
+}
+---
+
+<div class="wrap">
+<nav class="subnav" aria-label="이야기">
+  {
+    storyNav.map((item) => (
+      <a href={item.href} aria-current={current(item.href) ? "page" : undefined}>
+        {item.label}
+      </a>
+    ))
+  }
+</nav>
+</div>

@@ -1,0 +1,22 @@
+---
+interface Item {
+  href?: string;
+  label: string;
+}
+interface Props {
+  items: Item[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="경로">
+  <a href="/">홈</a>
+  {
+    items.map((item) => (
+      <span>
+        <span aria-hidden="true">/</span>
+        {item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}
+      </span>
+    ))
+  }
+</nav>
