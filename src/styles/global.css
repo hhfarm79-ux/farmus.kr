@@ -320,6 +320,11 @@ h1,
   white-space: nowrap;
 }
 
+/* 본문 속 긴 링크 문장은 줄바꿈되게 (모바일에서 화면이 옆으로 밀리지 않도록) */
+.prose .more {
+  white-space: normal;
+}
+
 .band {
   background: white;
 }
