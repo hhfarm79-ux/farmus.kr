@@ -14,3 +14,11 @@ binding = "DB"
 database_name = "farmus"
 database_id = "96bf3810-05f2-4054-9708-8a2462ca274d"
 migrations_dir = "migrations"
+
+# 브랜치 미리보기(PR마다 Cloudflare가 만드는 미리보기)용 설정. 같은 데이터베이스를 씁니다.
+[previews]
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "farmus"
+database_id = "96bf3810-05f2-4054-9708-8a2462ca274d"
+migrations_dir = "migrations"
