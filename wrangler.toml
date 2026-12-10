@@ -5,5 +5,5 @@ pages_build_output_dir = "dist"
 [[d1_databases]]
 binding = "DB"
 database_name = "farmus"
-database_id = "00000000-0000-0000-0000-000000000001"
+database_id = "96bf3810-05f2-4054-9708-8a2462ca274d"
 migrations_dir = "migrations"
