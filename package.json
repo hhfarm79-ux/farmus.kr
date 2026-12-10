@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev --host 0.0.0.0 --port 43123",
     "youtube": "node scripts/fetch-youtube.mjs",
-    "build": "node scripts/fetch-youtube.mjs && astro build && node scripts/copy-content-css.mjs",
+    "build": "node scripts/fetch-youtube.mjs && astro build && node scripts/copy-content-css.mjs && node scripts/mark-editable.mjs",
     "db:apply": "wrangler d1 migrations apply farmus --local",
     "pages": "npm run build && wrangler dev --local --ip 127.0.0.1 --port 43124",
     "preview": "astro preview --host 0.0.0.0 --port 43123",
@@ -22,6 +22,7 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "parse5": "^8.1.1",
     "wrangler": "4.172.1"
   }
 }

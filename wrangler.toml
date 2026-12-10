@@ -7,7 +7,9 @@ compatibility_date = "2024-12-01"
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "404-page"
-run_worker_first = ["/api/*", "/story/p/*", "/story/n/*"]
+# 페이지(HTML)는 Worker를 먼저 거쳐 화면 편집(/edit)으로 고친 내용을 덮어씁니다.
+# 사진·스크립트 같은 큰 정적 파일은 Worker를 거치지 않습니다.
+run_worker_first = ["/*", "!/_astro/*", "!/media/*", "!/edit-kit/*"]
 
 [[d1_databases]]
 binding = "DB"
