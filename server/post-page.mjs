@@ -55,7 +55,7 @@ export async function renderPostPage(context, board) {
   </main>
   <footer class="site-footer">
     <div class="wrap legal">
-      <span>© ${new Date().getFullYear()} 팜어스 주식회사 · <a href="tel:+821052387633">010-5238-7633</a></span>
+      <span>© ${new Date().getFullYear()} 팜어스 주식회사 · <a href="tel:+827081501117">070-8150-1117</a></span>
       <a href="/">홈으로</a>
     </div>
   </footer>

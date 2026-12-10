@@ -3,8 +3,8 @@ export const companyName = "팜어스 주식회사";
 export const contact = {
   representative: "윤상현",
   businessNumber: "418-81-28931",
-  phone: "010-5238-7633",
-  phoneHref: "tel:+821052387633",
+  phone: "070-8150-1117",
+  phoneHref: "tel:+827081501117",
   hq: "서울시 강남구 역삼로 140 청암빌딩 3층",
   branch: "전북 무주군 안성면 덕산로 269",
   hqMap: "https://map.naver.com/p/search/서울시%20강남구%20역삼로%20140%20청암빌딩",
