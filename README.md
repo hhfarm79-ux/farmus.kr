@@ -121,6 +121,25 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions** 에 넣�
 
 사이트 함수는 KV에 값이 있으면 그 토큰을, 없으면 `INSTAGRAM_ACCESS_TOKEN` 환경 변수를 사용합니다. 그래서 첫 토큰은 환경 변수에 두고, 갱신 이후에는 KV 또는 Vercel 환경 변수가 새 값으로 바뀝니다. 로그에는 토큰을 출력하지 않습니다.
 
+## ✏️ 화면 편집 (/edit)
+
+주소: https://www.farmus.kr/edit/ — 관리자 비밀번호(`/admin` 과 같은 것)로 로그인합니다. 로그인은 12시간 유지됩니다.
+
+1. 실제 홈페이지와 똑같은 화면이 나옵니다. 위쪽 메뉴로 모든 페이지를 오갈 수 있습니다.
+2. 점선이 보이는 **글을 눌러 바로 고칩니다.** 줄바꿈은 Enter, 굵게는 글자를 고른 뒤 Ctrl+B(Mac은 ⌘+B).
+3. **사진을 누르면** 새 사진(JPG·PNG·WEBP)을 고를 수 있습니다. 큰 사진은 자동으로 줄여서 올립니다.
+4. 오른쪽 아래 막대의 **[저장]** 을 누르면 사이트에 **바로** 반영됩니다(다시 빌드하지 않음).
+   - **[되돌리기]**: 아직 저장하지 않은 수정을 취소
+   - **[이 칸 원래대로]**: 예전에 저장한 칸을 처음 글·사진으로 되돌림 (칸을 누른 뒤 → [저장])
+   - **[📝 게시판 글 관리]**: 이야기·공지·브랜드 게시판 글은 `/admin` 에서 씁니다.
+5. 머리말·꼬리말(회사 주소, 메뉴 아래 글 등)을 고치면 모든 페이지에 똑같이 바뀝니다.
+
+### 개발자용
+- 빌드 마지막에 `scripts/mark-editable.mjs` 가 `dist/` 의 글 칸(h1–h6, p, li, td 등)과 사진에 `data-e` 열쇠를 붙입니다. 열쇠는 원래 글로 만들기 때문에, 코드에서 그 글을 바꾸면 화면 편집으로 고친 내용은 더 이상 붙지 않고 코드의 글이 나옵니다.
+- 고친 내용은 D1 `page_edits` 표(`migrations/0003_page_edits.sql`)에 저장되고, `worker/index.js` 가 페이지를 보낼 때 HTMLRewriter로 덮어씁니다. 표가 아직 없으면 원래 페이지를 그대로 보냅니다.
+- 사진은 기존 `/api/admin/media`(D1 `media` 표)에 저장됩니다. 저장 API는 `POST /api/admin/edits`, 편집 도구는 `public/edit-kit/`.
+- 새 비밀은 필요 없습니다. 기존 `ADMIN_PASSWORD`, `SESSION_SECRET` 을 씁니다.
+
 ## Cloudflare (Workers)
 
 지금은 Cloudflare **Workers** 프로젝트 `farmus-kr` 로 배포합니다. `main` 에 반영되면 자동으로 빌드(`npm run build`)와 배포(`npx wrangler deploy`)가 됩니다. 정적 페이지는 `dist/`, 게시판 API와 글 페이지는 `worker/index.js` 가 D1 데이터베이스 `farmus` 와 함께 처리합니다. 관리자 비밀번호는 Worker의 **설정 → 변수 및 비밀** 에 `ADMIN_PASSWORD`, `SESSION_SECRET` 를 "비밀(Secret)"로 넣습니다.

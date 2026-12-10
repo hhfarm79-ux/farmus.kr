@@ -1,5 +1,6 @@
 import { clearCookie, clientIp, passwordMatches, readSession, sameOriginWrite, sessionCookie, signSession } from "../../server/auth.mjs";
 import { excerptOf, isBoard, json, slugify, uniqueSlug } from "../../server/posts.mjs";
+import { saveEdits } from "../../server/page-edits.mjs";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS = 8;
@@ -186,6 +187,10 @@ export async function onRequest(context) {
     const id = crypto.randomUUID().replaceAll("-", "");
     await db.prepare("INSERT INTO media (id, mime, data, created_at) VALUES (?, ?, ?, ?)").bind(id, match[1], match[2], new Date().toISOString()).run();
     return json({ ok: true, url: `/api/media/${id}` });
+  }
+
+  if (parts[0] === "admin" && parts[1] === "edits" && request.method === "POST") {
+    return saveEdits(db, await bodyOf(request));
   }
 
   return json({ ok: false, error: "notfound" }, 404);

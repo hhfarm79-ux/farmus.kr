@@ -1,0 +1,21 @@
+/* 팜어스 화면 편집 — /edit/ 에서만 불러옵니다. */
+.fe-on [data-e].fe-text { outline: 1px dashed rgba(0, 152, 80, 0.45); outline-offset: 3px; cursor: text; }
+.fe-on [data-e].fe-text:hover { outline: 2px dashed #009850; background: rgba(0, 152, 80, 0.05); }
+.fe-on [data-e].fe-text:focus { outline: 2px solid #009850; background: rgba(255, 255, 255, 0.85); color: inherit; }
+.fe-on img.fe-img { cursor: pointer; outline: 1px dashed rgba(0, 152, 80, 0.5); outline-offset: -2px; }
+.fe-on img.fe-img:hover { outline: 3px solid #009850; filter: brightness(0.92); }
+.fe-on .fe-dirty { outline: 2px solid #f0a020 !important; }
+.fe-on .fe-reset-mark { opacity: 0.55; }
+.fe-on [data-edited] { box-shadow: inset 3px 0 0 rgba(0, 152, 80, 0.5); }
+#fe-bar { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; width: min(340px, calc(100vw - 32px)); box-sizing: border-box;
+  background: #fff; color: #1b2a20; border: 1px solid #cfe0d4; border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  padding: 12px 14px; font: 14px/1.5 Pretendard, "Noto Sans KR", system-ui, sans-serif; }
+#fe-bar .fe-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+#fe-bar .fe-count { color: #5b6b60; font-size: 13px; margin-left: auto; }
+#fe-bar button, #fe-bar a { font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 9px; border: 1px solid #cfe0d4; background: #f5faf6; color: #1b2a20; cursor: pointer; text-decoration: none; }
+#fe-bar .fe-save { background: #009850; color: #fff; border-color: #009850; font-weight: 700; padding: 7px 18px; }
+#fe-bar button:disabled { opacity: 0.45; cursor: default; }
+#fe-bar .fe-msg { margin: 0 0 4px; font-size: 13px; color: #00703b; min-height: 1em; }
+#fe-bar .fe-msg.err { color: #c0392b; }
+#fe-bar .fe-help { margin: 0; font-size: 12px; color: #7a877e; }
+@media print { #fe-bar { display: none; } }
