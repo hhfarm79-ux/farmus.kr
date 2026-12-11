@@ -883,6 +883,232 @@ h1,
   aspect-ratio: 9 / 16;
 }
 
+/* 이야기 > 전체: 메뉴마다 한 줄. 높이는 같고, 너비는 사진·영상 비율(16:9 / 9:16 / 1:1)에 따라 정해집니다. */
+.story-rows {
+  display: grid;
+  gap: 2.4rem;
+}
+
+.story-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.story-row {
+  --per: 5;
+  --gap: 0.75rem;
+  container-type: inline-size;
+}
+
+.story-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.story-row-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.story-row-head h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.story-row-head p {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+}
+
+.story-row-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.row-move,
+.s-pin {
+  display: none;
+}
+
+.story-rows.editing .row-move,
+.story-rows.editing .s-pin {
+  display: inline-block;
+}
+
+.row-move {
+  border: 1px solid var(--color-line);
+  background: white;
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+}
+
+.story-rows.editing .story-row {
+  outline: 2px dashed var(--color-line);
+  outline-offset: 0.6rem;
+  border-radius: 6px;
+}
+
+.story-strip {
+  /* 기본 높이: 세로 영상 5개가 한 줄에 꼭 맞는 높이 */
+  --h-base: calc((100cqw - (var(--per) - 1) * var(--gap)) / var(--per) * 16 / 9);
+  /* 가로 영상이 섞여도 5개가 한 줄에 다 보이도록 줄 높이를 줄입니다 (--n: 개수, --sum: 비율 합, 스크립트·빌드가 넣음) */
+  --h-fit: calc((100cqw - (var(--n, 5) - 1) * var(--gap)) / var(--sum, 2.8125));
+  --h: min(var(--h-base), var(--h-fit));
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 0.4rem;
+  scrollbar-width: thin;
+}
+
+.story-rows.editing .story-strip {
+  --h: var(--h-base);
+}
+
+.s-item.text .s-title {
+  display: none;
+}
+
+.s-item.text {
+  width: max(calc(var(--h) * 9 / 16), 10.5rem);
+}
+
+.s-item {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--h) * 9 / 16);
+  scroll-snap-align: start;
+}
+
+.s-item.wide {
+  width: calc(var(--h) * 16 / 9);
+}
+
+.s-item.square {
+  width: var(--h);
+}
+
+/* 한 줄에 5개만 (스크립트가 없을 때도) */
+.story-rows:not(.editing) .s-item:nth-child(n + 6) {
+  display: none;
+}
+
+.s-item[hidden] {
+  display: none;
+}
+
+.s-media {
+  position: relative;
+  display: block;
+  height: var(--h);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111;
+}
+
+.s-media img,
+.s-media iframe {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  display: block;
+  border: 0;
+}
+
+.s-media .yt-play {
+  top: 50%;
+}
+
+.s-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.1rem 1rem;
+  background: white;
+  border: 1px solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.s-text span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-brand-dark);
+}
+
+.s-text strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.s-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  padding-top: 0.55rem;
+  min-height: 2.8em;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: inherit;
+  text-decoration: none;
+  box-sizing: content-box;
+}
+
+.s-pin {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.s-pin[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: white;
+}
+
+.s-item.pinned::after {
+  content: "고정";
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--color-brand);
+  color: white;
+}
+
+.s-empty {
+  margin: 0;
+}
+
 .cafe-banner {
   display: flex;
   justify-content: space-between;
@@ -1151,6 +1377,12 @@ details.faq-item summary {
 
   .shorts-grid {
     --cols: 2;
+  }
+
+  /* 좁은 화면에서는 줄을 옆으로 밀어 봅니다. 가로 영상이 화면 폭의 85%가 되는 높이입니다. */
+  .story-strip,
+  .story-rows.editing .story-strip {
+    --h: calc(100cqw * 0.85 * 9 / 16);
   }
 
   /* 두 칸 화면에서는 가로 영상이 한 줄 전체를 쓰고 원래 16:9 비율로 보입니다. */

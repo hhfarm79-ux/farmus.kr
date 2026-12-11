@@ -2,6 +2,24 @@ import { clearCookie, clientIp, passwordMatches, readSession, sameOriginWrite, s
 import { excerptOf, isBoard, json, slugify, uniqueSlug } from "../../server/posts.mjs";
 import { saveEdits } from "../../server/page-edits.mjs";
 
+// 게시판 설정(이야기 > 전체의 메뉴 순서와 고정 글)
+const SETTING_KEYS = new Set(["story"]);
+const ROW_KEYS = ["notice", "tv", "organic", "yeosu", "farmers"];
+const ITEM_RE = /^[a-z]{1,10}:[A-Za-z0-9_\-]{1,80}$/;
+
+function cleanSettings(value) {
+  if (!value || typeof value !== "object") return null;
+  const order = Array.isArray(value.order) ? [...new Set(value.order.filter((k) => ROW_KEYS.includes(k)))] : [];
+  const pins = {};
+  for (const key of ROW_KEYS) {
+    const list = value.pins?.[key];
+    if (!Array.isArray(list)) continue;
+    const clean = [...new Set(list.filter((id) => typeof id === "string" && ITEM_RE.test(id)))].slice(0, 12);
+    if (clean.length) pins[key] = clean;
+  }
+  return { order, pins };
+}
+
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS = 8;
 
@@ -73,6 +91,17 @@ export async function onRequest(context) {
       ? await db.prepare("SELECT * FROM posts WHERE board = ? AND category = ? AND published = 1 ORDER BY created_at DESC, id DESC").bind(board, category).all()
       : await db.prepare("SELECT * FROM posts WHERE board = ? AND published = 1 ORDER BY created_at DESC, id DESC").bind(board).all();
     return json({ ok: true, posts: (rows.results || []).map((row) => rowOut(row)) });
+  }
+
+  if (parts[0] === "board-settings" && request.method === "GET") {
+    const key = new URL(request.url).searchParams.get("key") || "";
+    if (!SETTING_KEYS.has(key)) return json({ ok: false, error: "key" }, 400);
+    try {
+      const row = await db.prepare("SELECT value FROM board_settings WHERE key = ?").bind(key).first();
+      return json({ ok: true, value: row ? JSON.parse(row.value) : null });
+    } catch {
+      return json({ ok: true, value: null }); // 표가 아직 없으면 기본 순서
+    }
   }
 
   if (parts[0] === "media" && parts[1] && request.method === "GET") {
@@ -187,6 +216,20 @@ export async function onRequest(context) {
     const id = crypto.randomUUID().replaceAll("-", "");
     await db.prepare("INSERT INTO media (id, mime, data, created_at) VALUES (?, ?, ?, ?)").bind(id, match[1], match[2], new Date().toISOString()).run();
     return json({ ok: true, url: `/api/media/${id}` });
+  }
+
+  if (parts[0] === "admin" && parts[1] === "board-settings" && request.method === "PUT") {
+    const body = await bodyOf(request);
+    if (!SETTING_KEYS.has(body.key)) return json({ ok: false, error: "key" }, 400);
+    const value = cleanSettings(body.value);
+    if (!value) return json({ ok: false, error: "invalid" }, 400);
+    await db.prepare(
+      "CREATE TABLE IF NOT EXISTS board_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ).run();
+    await db.prepare(
+      "INSERT INTO board_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+    ).bind(body.key, JSON.stringify(value), new Date().toISOString()).run();
+    return json({ ok: true, value });
   }
 
   if (parts[0] === "admin" && parts[1] === "edits" && request.method === "POST") {
