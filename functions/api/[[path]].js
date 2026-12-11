@@ -87,9 +87,11 @@ export async function onRequest(context) {
     const board = url.searchParams.get("board") || "";
     const category = url.searchParams.get("category") || "";
     if (!isBoard(board)) return json({ ok: false, error: "board" }, 400);
+    // order=asc: 오래된 글부터 (ORGANIC STORY는 1편 → 24편 순서)
+    const dir = url.searchParams.get("order") === "asc" ? "ASC" : "DESC";
     const rows = category
-      ? await db.prepare("SELECT * FROM posts WHERE board = ? AND category = ? AND published = 1 ORDER BY created_at DESC, id DESC").bind(board, category).all()
-      : await db.prepare("SELECT * FROM posts WHERE board = ? AND published = 1 ORDER BY created_at DESC, id DESC").bind(board).all();
+      ? await db.prepare(`SELECT * FROM posts WHERE board = ? AND category = ? AND published = 1 ORDER BY created_at ${dir}, id ${dir}`).bind(board, category).all()
+      : await db.prepare(`SELECT * FROM posts WHERE board = ? AND published = 1 ORDER BY created_at ${dir}, id ${dir}`).bind(board).all();
     return json({ ok: true, posts: (rows.results || []).map((row) => rowOut(row)) });
   }
 

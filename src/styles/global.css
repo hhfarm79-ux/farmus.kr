@@ -1109,6 +1109,18 @@ h1,
   margin: 0;
 }
 
+/* 청년여수영농조합법인(NEXT YEOSU AGRO) 이름: 자간을 넓게, 메뉴 버튼은 조금 길게 */
+.yeosu-name,
+h1.yeosu-name,
+h2.yeosu-name {
+  letter-spacing: 0.06em;
+}
+
+.subnav a.yeosu-name {
+  padding-inline: 1.35rem;
+  letter-spacing: 0.08em;
+}
+
 .cafe-banner {
   display: flex;
   justify-content: space-between;
