@@ -710,7 +710,8 @@ h1,
 
 .legal {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 1rem;
   flex-wrap: wrap;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
@@ -1153,7 +1154,7 @@ details.faq-item summary {
   .pager,
   .legal {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .logo img {
@@ -1184,4 +1185,17 @@ details.faq-item summary {
   html {
     scroll-behavior: auto;
   }
+}
+
+.legal .copyright {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.legal .copyright img {
+  display: block;
+  height: 1.35em;
+  width: auto;
 }

@@ -56,8 +56,7 @@ export async function renderPostPage(context, board) {
   </main>
   <footer class="site-footer">
     <div class="wrap legal">
-      <span>© ${new Date().getFullYear()} 팜어스 주식회사 · <a href="tel:+827081501117">070-8150-1117</a></span>
-      <a href="/">홈으로</a>
+      <p class="copyright">© All Copyright Reserved by <img src="/brand/logo-white.png" width="66" height="22" alt="farmus" /></p>
     </div>
   </footer>
 </body>
