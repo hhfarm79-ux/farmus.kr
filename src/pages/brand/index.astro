@@ -4,6 +4,9 @@ import PageHero from "../../components/PageHero.astro";
 import brands from "../../data/brands.json";
 
 const description = "고흥해풍쌀, 산청곶감, Fruit Kid, OXXO, MR.CHEF, 톨 1614. 팜어스의 브랜드입니다.";
+
+// 브랜드 카드 배치: 6 = 한 줄에 6개, 3 = 3개씩 2줄
+const COLUMNS: 6 | 3 = 6;
 ---
 
 <Base title="브랜드" description={description} image={brands[1]?.images[0]?.src}>
@@ -14,19 +17,161 @@ const description = "고흥해풍쌀, 산청곶감, Fruit Kid, OXXO, MR.CHEF, �
     crumbs={[{ label: "브랜드" }]}
   />
   <section class="section" style="padding-top:0">
-    <div class="wrap cards cards-2">
-      {brands.map((brand) => (
-        <a class="card" href={`/brand/${brand.slug}`}>
-          <div class="card-media contain">
-            {brand.images[0] && <img src={brand.images[0].src} alt="" width={brand.images[0].w} height={brand.images[0].h} />}
-          </div>
-          <div class="card-body">
-            <span class="card-en">{brand.en}</span>
-            <h2>{brand.name}</h2>
-            <p class="muted">{brand.summary}</p>
-          </div>
-        </a>
-      ))}
+    <div class="wrap brand-wrap">
+      <div class="brand-video">
+        <video
+          src="/video/brand-intro.mp4"
+          poster="/video/brand-intro.webp"
+          width="1280"
+          height="720"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label="팜어스 브랜드 소개 영상"
+        ></video>
+      </div>
+
+      <ul class={`brand-grid cols-${COLUMNS}`}>
+        {brands.map((brand) => (
+          <li>
+            <a class="brand-card" href={`/brand/${brand.slug}`}>
+              <div class="brand-card-media">
+                {brand.images[0] && <img src={brand.images[0].src} alt="" width={brand.images[0].w} height={brand.images[0].h} loading="lazy" />}
+              </div>
+              <div class="brand-card-body">
+                <span class="card-en">{brand.en}</span>
+                <h2>{brand.name}</h2>
+                <p class="muted">{brand.summary}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </Base>
+
+<style>
+  /* 회사소개서 슬라이드와 같은 너비(860px), 높이는 영상 비율(16:9)대로 */
+  .brand-wrap {
+    max-width: 860px;
+    display: grid;
+    gap: 1.4rem;
+  }
+  .brand-video {
+    border-radius: 18px;
+    overflow: hidden;
+    background: white;
+    aspect-ratio: 16 / 9;
+  }
+  .brand-video video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .brand-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .brand-grid.cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .brand-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .brand-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .brand-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+  }
+  .brand-card-media {
+    aspect-ratio: 1;
+    display: grid;
+  }
+  .brand-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0.4rem;
+  }
+  .brand-card-body {
+    padding: 0.55rem 0.6rem 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    text-align: center;
+  }
+  .brand-card-body h2 {
+    margin: 0;
+    font-size: 0.92rem;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+  .brand-card-body .card-en {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .brand-card-body p {
+    display: none;
+  }
+
+  /* 3개씩 2줄일 때는 조금 더 크게, 짧은 소개 두 줄까지 */
+  .cols-3 .brand-card-body {
+    padding: 0.8rem 0.9rem 1rem;
+    text-align: left;
+  }
+  .cols-3 .brand-card-body h2 {
+    font-size: 1.05rem;
+  }
+  .cols-3 .brand-card-body p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  /* 휴대폰: 3개씩 2줄 */
+  @media (max-width: 720px) {
+    .brand-grid.cols-6,
+    .brand-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .brand-video {
+      border-radius: 12px;
+    }
+    .cols-3 .brand-card-body {
+      padding: 0.55rem 0.5rem 0.7rem;
+      text-align: center;
+    }
+    .cols-3 .brand-card-body h2 {
+      font-size: 0.88rem;
+    }
+    .cols-3 .brand-card-body p {
+      display: none;
+    }
+  }
+</style>
