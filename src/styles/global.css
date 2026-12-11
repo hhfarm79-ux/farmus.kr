@@ -708,6 +708,67 @@ h1,
   color: var(--color-forest);
 }
 
+/* 소통 페이지 「팜어스 SNS」: 하단의 동그란 아이콘을 크게 키운 모양 */
+.sns-corner {
+  text-align: center;
+}
+
+.sns-corner h2 {
+  margin-bottom: 0.3rem;
+}
+
+.sns-row.big {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(1.2rem, 5vw, 3.5rem);
+  margin-top: 1.8rem;
+}
+
+.sns-row.big a {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--color-forest);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sns-row.big svg {
+  box-sizing: content-box;
+  padding: 34px;
+  border-radius: 50%;
+  background: var(--color-forest);
+  color: white;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sns-row.big a:hover svg,
+.sns-row.big a:focus-visible svg {
+  transform: translateY(-3px);
+  background: var(--color-brand);
+}
+
+@media (max-width: 720px) {
+  .sns-row.big {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    column-gap: 2.5rem;
+    row-gap: 1.4rem;
+  }
+
+  .sns-row.big svg {
+    width: 34px;
+    height: 34px;
+    padding: 28px;
+  }
+}
+
 .legal {
   display: flex;
   justify-content: center;
