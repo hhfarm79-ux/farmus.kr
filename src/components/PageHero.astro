@@ -10,14 +10,12 @@ interface Props {
   title: string;
   lede: string;
   crumbs?: Item[];
-  /** 본문 폭(px)에 맞춰 제목 왼쪽 끝을 맞출 때 */
-  width?: number;
 }
-const { en, title, lede, crumbs = [], width } = Astro.props;
+const { en, title, lede, crumbs = [] } = Astro.props;
 ---
 
 <header class="page-hero">
-  <div class="wrap" style={width ? `max-width:${width}px` : undefined}>
+  <div class="wrap">
     {crumbs.length > 0 && <Crumbs items={crumbs} />}
     <p class="eyebrow">{en}</p>
     <h1>{title}</h1>
