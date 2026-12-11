@@ -26,12 +26,12 @@ export interface StoryRow {
   href: string;
   desc: string;
   /** 관리자 글(D1)에서 읽어 올 게시판 */
-  live?: { board: string; category?: string; mode: "replace" | "merge" };
+  live?: { board: string; category?: string; mode: "replace" | "merge"; order?: "asc" };
   items: StoryItem[];
 }
 
 export const SHOW = 5; // 한 줄에 보이는 개수
-const CANDIDATES = 12; // 고정할 글을 고를 수 있게 미리 넣어 두는 개수
+const CANDIDATES = 30; // 고정할 글을 고를 수 있게 미리 넣어 두는 개수
 
 export function ratioOf(w?: number, h?: number): Ratio {
   if (!w || !h) return "square";
@@ -84,8 +84,9 @@ export function storyRows(): StoryRow[] {
       label: "ORGANIC STORY",
       href: "/story/organic",
       desc: "농업 현장에서 브랜드가 만들어지기까지의 연재입니다.",
-      live: { board: "story", category: "organic", mode: "replace" },
-      items: [...organic].reverse().slice(0, CANDIDATES).map((e) => ({
+      live: { board: "story", category: "organic", mode: "replace", order: "asc" },
+      // 연재라서 1편 → 24편 순서로 보여 줍니다.
+      items: [...organic].slice(0, CANDIDATES).map((e) => ({
         id: `organic:${e.num}`,
         kind: "post",
         title: `${e.num}. ${e.title}`,

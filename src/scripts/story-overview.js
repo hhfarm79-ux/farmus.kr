@@ -49,6 +49,8 @@ async function loadLive(row) {
   if (!board) return;
   const params = new URLSearchParams({ board });
   if (row.dataset.liveCategory) params.set("category", row.dataset.liveCategory);
+  const asc = row.dataset.liveOrder === "asc";
+  if (asc) params.set("order", "asc");
   try {
     const res = await fetch(`/api/posts?${params}`);
     if (!res.ok) return;
@@ -56,11 +58,11 @@ async function loadLive(row) {
     if (!data.ok || !data.posts.length) return;
     const strip = row.querySelector(".story-strip");
     const label = row.querySelector("h2")?.textContent || "";
-    const fresh = data.posts.slice(0, 12).map((post) => postItem(post, label));
+    const fresh = data.posts.slice(0, 40).map((post) => postItem(post, label));
     if (row.dataset.liveMode === "replace") strip.querySelectorAll(".s-item").forEach((el) => el.remove());
     strip.querySelector(".s-empty")?.remove();
     const all = [...itemsOf(row), ...fresh];
-    all.sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
+    all.sort((a, b) => (asc ? -1 : 1) * (b.dataset.date || "").localeCompare(a.dataset.date || ""));
     all.forEach((el) => strip.append(el));
     row.dataset.base = all.map((el) => el.dataset.id).join(" ");
   } catch {

@@ -9,7 +9,7 @@ import youtube from "../data/youtube.json";
 import { fillSlots, isWide } from "../lib/youtube";
 
 const mosaic = [brands[0], brands[1], brands[2]].map((brand) => brand.images[0]).filter(Boolean);
-const stories = [...organic].slice(-3).reverse();
+const stories = [...organic].slice(0, 3); // ORGANIC STORY는 1편부터
 const latest = fillSlots(youtube, 5);
 const description = "팜어스 주식회사는 재배 관리부터 가공·품질, 패키지·브랜딩, 판매·유통까지 잇는 농업매니지먼트 회사입니다.";
 ---
