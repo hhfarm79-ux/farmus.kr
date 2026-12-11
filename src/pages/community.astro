@@ -2,14 +2,12 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import YouTube from "../components/YouTube.astro";
+import SnsIcons from "../components/SnsIcons.astro";
 import { contact, sns } from "../lib/site";
 import youtube from "../data/youtube.json";
 import { fillSlots, isWide } from "../lib/youtube";
 
-const description = "팜어스 유튜브, 인스타그램, 페이스북, 네이버 카페. 협업 문의는 전화 070-8150-1117입니다.";
-const cafe = sns.find((item) => item.id === "cafe");
-const instagram = sns.find((item) => item.id === "instagram");
-const facebook = sns.find((item) => item.id === "facebook");
+const description = "팜어스 유튜브, 인스타그램, 페이스북, 네이버 카페. 협업 문의는 전화 070. 8150. 1117입니다.";
 ---
 
 <Base title="소통" description={description}>
@@ -41,61 +39,39 @@ const facebook = sns.find((item) => item.id === "facebook");
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="sns">
     <div class="wrap">
-      <div class="panel" id="instagram">
-        <p class="eyebrow">Instagram</p>
-        <h2>@farmuskr</h2>
-        <div id="ig-grid" class="ig-grid"></div>
-        <p class="muted">밭과 상품, 일상의 사진은 인스타그램에 있습니다.</p>
-        <p><a class="btn btn-solid" href={instagram?.href} target="_blank" rel="noopener noreferrer">인스타그램 열기</a></p>
+      <div class="sns-corner">
+        <p class="eyebrow">Farmus SNS</p>
+        <h2>팜어스 SNS</h2>
+        <p class="muted">영상, 사진, 소식, 이야기를 각 채널에서 만나 보세요.</p>
+        <SnsIcons big />
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap sns-board">
-      <div class="panel">
-        <p class="eyebrow">Facebook</p>
-        <h2>페이지 소식</h2>
-        <iframe
-          class="fb-frame"
-          title="팜어스 페이스북"
-          src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fus.farm.1&tabs=timeline&width=500&height=420&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false"
-          loading="lazy"
-          allow="encrypted-media; web-share"
-        ></iframe>
-        <p><a class="more" href={facebook?.href} target="_blank" rel="noopener noreferrer">페이스북에서 보기</a></p>
-      </div>
-      <a class="cafe-banner" href={cafe?.href} target="_blank" rel="noopener noreferrer">
+  <section class="section" id="location" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
         <div>
-          <p class="eyebrow" style="color:#b7ebcf">Naver Cafe</p>
-          <h2>파머스 카페에 참여하기</h2>
-          <p>생산자와 이야기를 나누는 네이버 카페입니다. 가입과 글은 카페에서 합니다.</p>
+          <p class="eyebrow">Locations</p>
+          <h2>오시는 길</h2>
         </div>
-        <span class="btn btn-light">카페 가기</span>
-      </a>
+      </div>
+      <div class="place-grid">
+        <article class="place">
+          <p class="eyebrow">Headquarters</p>
+          <h3>서울 본사</h3>
+          <p>{contact.hq}</p>
+          <p><a class="more" href={contact.hqMap} target="_blank" rel="noopener noreferrer">네이버 지도</a></p>
+        </article>
+        <article class="place">
+          <p class="eyebrow">Branch</p>
+          <h3>무주 지사</h3>
+          <p>{contact.branch}</p>
+          <p><a class="more" href={contact.branchMap} target="_blank" rel="noopener noreferrer">네이버 지도</a></p>
+        </article>
+      </div>
     </div>
   </section>
 </Base>
-
-<script>
-  const grid = document.querySelector<HTMLElement>("#ig-grid");
-  fetch("/api/instagram")
-    .then((res) => res.json())
-    .then((data) => {
-      if (!grid || !data?.items?.length) return;
-      for (const item of data.items) {
-        const link = document.createElement("a");
-        link.href = item.permalink;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        const img = document.createElement("img");
-        img.src = item.image;
-        img.alt = item.caption || "Instagram";
-        link.append(img);
-        grid.append(link);
-      }
-    })
-    .catch(() => {});
-</script>
