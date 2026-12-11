@@ -4,6 +4,7 @@ import PageHero from "../components/PageHero.astro";
 import YouTube from "../components/YouTube.astro";
 import { contact, sns } from "../lib/site";
 import youtube from "../data/youtube.json";
+import { fillSlots, isWide } from "../lib/youtube";
 
 const description = "팜어스 유튜브, 인스타그램, 페이스북, 네이버 카페. 협업 문의는 전화 070-8150-1117입니다.";
 const cafe = sns.find((item) => item.id === "cafe");
@@ -34,7 +35,7 @@ const facebook = sns.find((item) => item.id === "facebook");
     <div class="wrap">
       <h2>유튜브 최근 영상</h2>
       <div class="shorts-grid">
-        {youtube.slice(0, 5).map((video) => <YouTube variant="short" id={video.id} title={video.title} date={video.published} />)}
+        {fillSlots(youtube, 5).map((video) => <YouTube variant={isWide(video) ? "landscape" : "short"} id={video.id} title={video.title} date={video.published} />)}
       </div>
       <p><a class="more" href={sns[0].href} target="_blank" rel="noopener noreferrer">@farmuskr 채널 열기</a></p>
     </div>

@@ -18,6 +18,8 @@ try {
     const id = block.match(/<yt:videoId>([^<]+)/)?.[1];
     const title = block.match(/<title>([^<]+)/)?.[1];
     const published = block.match(/<published>([^<]+)/)?.[1]?.slice(0, 10) || "";
+    // 피드의 링크가 /shorts/ 이면 세로(9:16) 쇼츠, watch?v= 이면 가로(16:9) 일반 영상입니다.
+    const link = block.match(/<link rel="alternate" href="([^"]+)"/)?.[1] || "";
     if (!id || !title) continue;
     videos.push({
       id,
@@ -28,10 +30,11 @@ try {
         .replaceAll("&lt;", "<")
         .replaceAll("&gt;", ">"),
       published,
+      short: !link || link.includes("/shorts/"),
     });
   }
   if (videos.length === 0) throw new Error("empty feed");
-  await writeFile(file, JSON.stringify(videos.slice(0, 12), null, 2) + "\n");
+  await writeFile(file, JSON.stringify(videos.slice(0, 15), null, 2) + "\n");
   console.log(`youtube: ${videos.length} videos`);
 } catch (error) {
   try {
