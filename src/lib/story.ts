@@ -25,6 +25,8 @@ export interface StoryRow {
   label: string;
   href: string;
   desc: string;
+  en?: string;
+  labelClass?: string;
   /** 관리자 글(D1)에서 읽어 올 게시판 */
   live?: { board: string; category?: string; mode: "replace" | "merge"; order?: "asc" };
   items: StoryItem[];
@@ -99,6 +101,8 @@ export function storyRows(): StoryRow[] {
     {
       key: "yeosu",
       label: "청년여수영농조합법인",
+      en: "NEXT YEOSU AGRO",
+      labelClass: "yeosu-name",
       href: "/story/yeosu",
       desc: "청년여수영농조합법인과 함께한 영상과 소식입니다.",
       live: { board: "story", category: "yeosu", mode: "merge" },

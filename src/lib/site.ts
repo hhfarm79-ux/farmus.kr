@@ -54,11 +54,14 @@ export const steps = [
   },
 ] as const;
 
+// 청년여수영농조합법인 이름 표기: 한글은 .yeosu-name(자간 넓게), 영문은 아래 이름을 씁니다.
+export const yeosu = { ko: "청년여수영농조합법인", en: "NEXT YEOSU AGRO" } as const;
+
 export const storyNav = [
   { href: "/story", label: "전체" },
   { href: "/story/notices", label: "공지사항" },
   { href: "/story/tv", label: "FARMUS TV" },
   { href: "/story/organic", label: "ORGANIC STORY" },
-  { href: "/story/yeosu", label: "청년여수영농조합법인" },
+  { href: "/story/yeosu", label: "청년여수영농조합법인", className: "yeosu-name" },
   { href: "/story/farmers", label: "Farm & Farmers" },
 ] as const;
