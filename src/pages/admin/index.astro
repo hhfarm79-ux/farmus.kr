@@ -22,6 +22,7 @@ const description = "팜어스 관리자. 글을 쓰고 고치고 지웁니다."
       <div id="board-view" hidden>
         <div class="admin-bar">
           <button class="btn btn-solid" id="new-post" type="button">글쓰기</button>
+          <a class="btn btn-line" href="/story">이야기 게시판 설정 (순서·고정)</a>
           <button class="btn btn-line" id="logout" type="button">로그아웃</button>
         </div>
         <div class="admin-card">
@@ -43,9 +44,10 @@ const description = "팜어스 관리자. 글을 쓰고 고치고 지웁니다."
               </select>
             </label>
             <label>분류
-              <input name="category" list="categories" placeholder="organic, 공고, goheung">
+              <input name="category" list="categories" placeholder="organic, yeosu, 공고, goheung">
               <datalist id="categories">
                 <option value="organic"></option>
+                <option value="yeosu">청년여수영농조합법인</option>
                 <option value="일반"></option>
                 <option value="공고"></option>
                 <option value="소식"></option>

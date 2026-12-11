@@ -3,17 +3,20 @@ interface Props {
   id: string;
   title: string;
   date?: string;
-  variant?: "wide" | "short";
+  variant?: "wide" | "short" | "landscape";
 }
 const { id, title, date = "", variant = "wide" } = Astro.props;
+// short: 쇼츠(9:16) 카드, landscape: 쇼츠 목록 안의 가로(16:9) 영상(쇼츠 3칸 넓이), wide: 일반 16:9 영상
 const thumb = variant === "short"
   ? `https://i.ytimg.com/vi/${id}/oar2.jpg`
-  : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  : variant === "landscape"
+    ? `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`
+    : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const fallback = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const dateLabel = date ? date.replaceAll("-", ".") : "";
 ---
 
-<figure class:list={["yt-card", variant === "short" && "short"]}>
+<figure class:list={["yt-card", variant === "short" && "short", variant === "landscape" && "landscape"]}>
   <button class="yt" type="button" data-yt={id} aria-label={`${title} 재생`}>
     <img src={thumb} data-fallback={fallback} alt="" width="405" height="720" loading="lazy" />
     <span class="yt-play" aria-hidden="true"></span>

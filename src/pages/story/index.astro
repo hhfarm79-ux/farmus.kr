@@ -3,53 +3,79 @@ import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import StoryNav from "../../components/StoryNav.astro";
 import organic from "../../data/organic.json";
-import videos from "../../data/videos.json";
-import company from "../../data/company.json";
+import { storyRows, SHOW } from "../../lib/story";
 
-const description = "ORGANIC STORY 24편, Farm & Farmers, FARMUS TV, 공지사항. 팜어스의 이야기입니다.";
+const description = "공지사항, FARMUS TV, ORGANIC STORY, 청년여수영농조합법인, Farm & Farmers. 팜어스의 이야기입니다.";
+const rows = storyRows();
+const thumb = (id: string, ratio: string) =>
+  ratio === "tall" ? `https://i.ytimg.com/vi/${id}/oar2.jpg` : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+const RATIO = { wide: 16 / 9, tall: 9 / 16, square: 1 } as const;
+const fit = (items: { ratio: keyof typeof RATIO }[]) => {
+  const shown = items.slice(0, SHOW);
+  const sum = shown.reduce((acc, item) => acc + RATIO[item.ratio], 0) || 9 / 16;
+  return `--n:${Math.max(shown.length, 1)};--sum:${sum.toFixed(4)}`;
+};
+const dateLabel = (d: string) => (d ? d.slice(0, 10).replaceAll("-", ".") : "");
 ---
 
 <Base title="이야기" description={description} image={organic[0]?.images[0]?.src}>
   <PageHero
     en="Story"
     title="농사와 사람이 먼저입니다"
-    lede="패키지보다 앞에 있던 기록입니다. 연재, 농가 영상, 브랜드 영상, 회사 공지를 한곳에 모았습니다."
+    lede="패키지보다 앞에 있던 기록입니다. 메뉴마다 최근 글과 영상을 한 줄씩 모았습니다."
     crumbs={[{ label: "이야기" }]}
   />
   <StoryNav />
   <section class="section" style="padding-top:0">
-    <div class="wrap cards cards-2">
-      <a class="card" href="/story/organic">
-        <div class="card-media">
-          {organic[0]?.images[0] && <img src={organic[0].images[0].src} alt="" />}
-        </div>
-        <div class="card-body">
-          <span class="card-en">24 episodes</span>
-          <h2>ORGANIC STORY</h2>
-          <p class="muted">농업 교육에서 곶감 상표까지, 번호가 매겨진 24편입니다.</p>
-        </div>
-      </a>
-      <a class="card" href="/story/farmers">
-        <div class="card-body">
-          <span class="card-en">{videos.farmers.length} films</span>
-          <h2>Farm & Farmers</h2>
-          <p class="muted">사과, 감귤, 포도, 홍삼 농가와 함께 찍은 영상입니다.</p>
-        </div>
-      </a>
-      <a class="card" href="/story/tv">
-        <div class="card-body">
-          <span class="card-en">FARMUS TV</span>
-          <h2>영상</h2>
-          <p class="muted">최근 농식품 소식과, 브랜드를 설명하던 스토리 영상입니다.</p>
-        </div>
-      </a>
-      <a class="card" href="/story/notices">
-        <div class="card-body">
-          <span class="card-en">{company.notice.date}</span>
-          <h2>공지사항</h2>
-          <p class="muted">{company.notice.title}</p>
-        </div>
-      </a>
+    <div class="wrap story-rows" id="story-rows" data-show={SHOW}>
+      <div class="story-admin" id="story-admin" hidden>
+        <button class="btn btn-line" type="button" id="story-settings">게시판 설정</button>
+        <span class="form-note" id="story-admin-note"></span>
+        <button class="btn btn-solid" type="button" id="story-save" hidden>설정 저장</button>
+        <button class="btn btn-line" type="button" id="story-cancel" hidden>취소</button>
+      </div>
+      {rows.map((row) => (
+        <section
+          class="story-row"
+          data-row={row.key}
+          data-live-board={row.live?.board}
+          data-live-category={row.live?.category}
+          data-live-mode={row.live?.mode}
+        >
+          <div class="story-row-head">
+            <div>
+              <h2><a href={row.href}>{row.label}</a></h2>
+              <p class="muted">{row.desc}</p>
+            </div>
+            <div class="story-row-tools">
+              <button type="button" class="row-move" data-move="-1" aria-label={`${row.label} 위로`}>▲</button>
+              <button type="button" class="row-move" data-move="1" aria-label={`${row.label} 아래로`}>▼</button>
+              <a class="more" href={row.href}>더보기</a>
+            </div>
+          </div>
+          <div class="story-strip" style={fit(row.items)}>
+            {row.items.map((item) => (
+              <article class={`s-item ${item.ratio}${item.kind === "text" ? " text" : ""}`} data-id={item.id} data-date={item.date}>
+                {item.kind === "video" ? (
+                  <button class="yt s-media" type="button" data-yt={item.yt} aria-label={`${item.title} 재생`}>
+                    <img src={thumb(item.yt!, item.ratio)} data-fallback={`https://i.ytimg.com/vi/${item.yt}/hqdefault.jpg`} alt="" loading="lazy" />
+                    <span class="yt-play" aria-hidden="true"></span>
+                  </button>
+                ) : item.kind === "post" && item.img ? (
+                  <a class="s-media" href={item.href}><img src={item.img} alt="" loading="lazy" /></a>
+                ) : (
+                  <a class="s-media s-text" href={item.href}><span>{row.label}</span><strong>{item.title}</strong></a>
+                )}
+                <button type="button" class="s-pin" aria-pressed="false">고정</button>
+                {item.href ? <a class="s-title" href={item.href}>{item.title}</a> : <p class="s-title">{item.title}</p>}
+                {item.date && <span class="yt-date">{dateLabel(item.date)}</span>}
+              </article>
+            ))}
+            {row.items.length === 0 && <p class="muted s-empty">아직 올라온 글이 없습니다.</p>}
+          </div>
+        </section>
+      ))}
     </div>
   </section>
 </Base>
+<script src="../../scripts/story-overview.js"></script>

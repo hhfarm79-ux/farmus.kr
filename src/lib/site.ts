@@ -59,5 +59,6 @@ export const storyNav = [
   { href: "/story/notices", label: "공지사항" },
   { href: "/story/tv", label: "FARMUS TV" },
   { href: "/story/organic", label: "ORGANIC STORY" },
+  { href: "/story/yeosu", label: "청년여수영농조합법인" },
   { href: "/story/farmers", label: "Farm & Farmers" },
 ] as const;
