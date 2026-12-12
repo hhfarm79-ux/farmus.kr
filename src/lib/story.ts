@@ -29,6 +29,8 @@ export interface StoryRow {
   labelClass?: string;
   /** 관리자 글(D1)에서 읽어 올 게시판 */
   live?: { board: string; category?: string; mode: "replace" | "merge"; order?: "asc" };
+  /** 페이지가 열릴 때 /api/youtube 로 최신 영상을 다시 받습니다. 값은 제목 거르기(정규식, 빈 값이면 전부) */
+  youtube?: string;
   items: StoryItem[];
 }
 
@@ -79,6 +81,7 @@ export function storyRows(): StoryRow[] {
       label: "FARMUS TV",
       href: "/story/tv",
       desc: "유튜브 채널의 최근 영상입니다.",
+      youtube: "",
       items: latest.slice(0, CANDIDATES).map(ytItem),
     },
     {
@@ -106,6 +109,7 @@ export function storyRows(): StoryRow[] {
       href: "/story/yeosu",
       desc: "청년여수영농조합법인과 함께한 영상과 소식입니다.",
       live: { board: "story", category: "yeosu", mode: "merge" },
+      youtube: YEOSU_RE.source,
       items: latest.filter((v) => YEOSU_RE.test(v.title)).slice(0, CANDIDATES).map(ytItem),
     },
     {

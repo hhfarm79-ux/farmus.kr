@@ -44,6 +44,47 @@ function postItem(post, label) {
   return el;
 }
 
+// 유튜브 영상: 빌드 때 목록을 /api/youtube 의 최신 목록으로 바꿉니다 (새 쇼츠가 배포 없이 붙도록).
+function videoItem(video) {
+  const ratio = video.short === false ? "wide" : "tall";
+  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/${ratio === "tall" ? "oar2" : "maxresdefault"}.jpg`;
+  const fallback = `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
+  const date = String(video.published || "").slice(0, 10);
+  const el = document.createElement("article");
+  el.className = `s-item ${ratio}`;
+  el.dataset.id = `yt:${video.id}`;
+  el.dataset.date = date;
+  el.innerHTML = `<button class="yt s-media" type="button" data-yt="${esc(video.id)}" aria-label="${esc(video.title)} 재생"><img src="${esc(thumb)}" data-fallback="${esc(fallback)}" alt="" loading="lazy"><span class="yt-play" aria-hidden="true"></span></button><button type="button" class="s-pin" aria-pressed="false">고정</button><p class="s-title">${esc(video.title)}</p>${date ? `<span class="yt-date">${date.replaceAll("-", ".")}</span>` : ""}`;
+  const img = el.querySelector("img");
+  img.addEventListener("error", () => {
+    if (!img.src.endsWith(fallback)) img.src = fallback;
+  });
+  return el;
+}
+
+let latestVideos = null;
+async function loadYouTube(row) {
+  if (row.dataset.liveYoutube === undefined) return;
+  try {
+    latestVideos ??= fetch("/api/youtube").then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    const videos = await latestVideos;
+    if (!Array.isArray(videos) || !videos.length) return;
+    const match = row.dataset.liveYoutube ? new RegExp(row.dataset.liveYoutube) : null;
+    const picked = videos.filter((v) => !match || match.test(v.title));
+    if (!picked.length) return;
+    const strip = row.querySelector(".story-strip");
+    if (strip.querySelector(".yt.playing")) return; // 재생 중이면 건드리지 않습니다.
+    strip.querySelectorAll('.s-item[data-id^="yt:"]').forEach((el) => el.remove());
+    strip.querySelector(".s-empty")?.remove();
+    const all = [...itemsOf(row), ...picked.map(videoItem)];
+    all.sort((a, b) => (b.dataset.date || "").localeCompare(a.dataset.date || ""));
+    all.forEach((el) => strip.append(el));
+    row.dataset.base = all.map((el) => el.dataset.id).join(" ");
+  } catch {
+    /* 피드를 못 읽으면 미리 만든 목록을 그대로 씁니다. */
+  }
+}
+
 async function loadLive(row) {
   const board = row.dataset.liveBoard;
   if (!board) return;
@@ -206,7 +247,7 @@ function bindVideos() {
 if (root) {
   bindVideos();
   apply(settings);
-  const live = Promise.all(rowsEl().map(loadLive));
+  const live = Promise.all(rowsEl().map((row) => loadYouTube(row).then(() => loadLive(row))));
   const conf = fetch("/api/board-settings?key=story")
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => { if (data?.ok && data.value) settings = data.value; })
