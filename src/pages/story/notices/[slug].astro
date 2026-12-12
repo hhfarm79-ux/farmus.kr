@@ -1,7 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import PageHero from "../../../components/PageHero.astro";
-import StoryNav from "../../../components/StoryNav.astro";
 import company from "../../../data/company.json";
 
 export function getStaticPaths() {
@@ -17,9 +16,8 @@ if (Astro.params.slug !== notice.slug) throw new Error("missing notice");
     en={notice.date}
     title={notice.title}
     lede="이전 사이트 공지사항에 게시된 임시주주총회 서면결의입니다. 개인을 특정하는 번호는 원문에 없고, 성명은 원문처럼 가려 두었습니다."
-    crumbs={[{ href: "/story", label: "이야기" }, { href: "/story/notices", label: "공지사항" }, { label: "2025-04-25" }]}
+    crumbs={[{ href: "/community", label: "소통" }, { href: "/community#notice", label: "공지사항" }, { label: "2025-04-25" }]}
   />
-  <StoryNav />
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <article class="doc">{notice.text}</article>

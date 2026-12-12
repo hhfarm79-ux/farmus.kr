@@ -16,7 +16,7 @@ export async function renderPostPage(context, board) {
   if (!db) return new Response("데이터베이스가 연결되지 않았습니다.", { status: 500 });
   const row = await db.prepare("SELECT * FROM posts WHERE board = ? AND slug = ? AND published = 1").bind(board, slug).first();
   if (!row) return new Response("글을 찾을 수 없습니다.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  const back = board === "notice" ? "/story/notices" : "/story/organic";
+  const back = board === "notice" ? "/community#notice" : "/story/organic";
   const backLabel = board === "notice" ? "공지사항" : "이야기";
   const cover = row.cover ? `<figure class="cover"><img src="${escapeAttr(row.cover)}" alt=""></figure>` : "";
   const html = `<!doctype html>
