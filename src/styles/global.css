@@ -1551,3 +1551,8 @@ details.faq-item summary {
   height: 1.35em;
   width: auto;
 }
+
+/* 소통 > 맨 위 공지사항 */
+.notice-top {
+  padding: 2.4rem 0 0.4rem;
+}

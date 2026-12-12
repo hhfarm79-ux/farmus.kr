@@ -3,17 +3,40 @@ import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import SnsIcons from "../components/SnsIcons.astro";
+import Crumbs from "../components/Crumbs.astro";
+import company from "../data/company.json";
 import { contact, sns } from "../lib/site";
 
-const description = "팜어스 유튜브, 인스타그램, 페이스북, 네이버 카페. 협업 문의는 전화 070. 8150. 1117입니다.";
+const description = "팜어스 공지사항, 유튜브, 인스타그램, 페이스북, 네이버 카페. 협업 문의는 전화 070. 8150. 1117입니다.";
 ---
 
 <Base title="소통" description={description}>
+  <section class="section notice-top" id="notice">
+    <div class="wrap">
+      <Crumbs items={[{ label: "소통" }]} />
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Notices</p>
+          <h2>공지사항</h2>
+          <p class="muted">회사의 공고와 소식입니다. 정관에 따라 회사의 공고는 이 홈페이지에 올립니다.</p>
+        </div>
+      </div>
+      <div class="cards" data-live-board="notice">
+        <a class="card" href={`/story/notices/${company.notice.slug}`}>
+          <div class="card-body">
+            <span class="card-en">{company.notice.date}</span>
+            <h2>{company.notice.title}</h2>
+            <p class="muted">팜어스 농업회사법인 주식회사에서 팜어스 주식회사로 상호와 목적, 공고 방법을 변경한 서면결의입니다.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <PageHero
     en="Community"
     title="보고, 전화하고, 같이 정합니다"
     lede="영상은 유튜브, 일상은 인스타그램, 소식은 페이스북, 참여는 네이버 카페입니다. 협업과 안내는 전화로만 받습니다."
-    crumbs={[{ label: "소통" }]}
   />
 
   <section class="section" id="phone" style="padding-top:0">
@@ -71,3 +94,4 @@ const description = "팜어스 유튜브, 인스타그램, 페이스북, 네이�
     </div>
   </section>
 </Base>
+<script src="../scripts/live-board.js"></script>

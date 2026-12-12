@@ -1,5 +1,5 @@
 // 이야기 > 전체: 관리자 글(D1)을 붙이고, 게시판 설정(메뉴 순서·고정 글)을 적용합니다.
-// 관리자로 로그인해 있으면 "게시판 설정" 버튼으로 바로 이 화면에서 순서를 바꾸고 글을 고정합니다.
+// 화면 편집(/edit/story)에서 관리자로 로그인해 있으면 "게시판 설정" 버튼으로 순서를 바꾸고 글을 고정합니다.
 const root = document.querySelector("#story-rows");
 const SHOW = Number(root?.dataset.show || 5);
 let settings = { order: [], pins: {} };
@@ -253,8 +253,11 @@ if (root) {
     .then((data) => { if (data?.ok && data.value) settings = data.value; })
     .catch(() => {});
   Promise.all([live, conf]).then(() => apply(settings));
-  fetch("/api/admin/session", { credentials: "same-origin" })
-    .then((res) => res.json())
-    .then((data) => { if (data?.admin) bindAdmin(); })
-    .catch(() => {});
+  // "게시판 설정"은 화면 편집(/edit/story) 안에서만 보입니다. 일반 /story 화면에서는 로그인해 있어도 숨깁니다.
+  if (location.pathname.startsWith("/edit")) {
+    fetch("/api/admin/session", { credentials: "same-origin" })
+      .then((res) => res.json())
+      .then((data) => { if (data?.admin) bindAdmin(); })
+      .catch(() => {});
+  }
 }

@@ -6,6 +6,8 @@ import { farmusApiPlugin } from "./server/dev-plugin.mjs";
 export default defineConfig({
   site: "https://www.farmus.kr",
   output: "static",
+  // 공지사항 목록은 소통 화면 맨 위로 옮겼습니다.
+  redirects: { "/story/notices": "/community#notice" },
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss(), farmusApiPlugin()],

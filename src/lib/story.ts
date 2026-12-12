@@ -1,9 +1,8 @@
 // 이야기 > 전체 화면: 메뉴(게시판)마다 한 줄씩, 최근 글·영상을 보여 줍니다.
 // 사진·영상은 비율에 따라 가로(16:9)·세로(9:16)·정사각(1:1) 칸으로 자동으로 보입니다.
-// 순서 바꾸기와 고정은 관리자가 /story 화면의 "게시판 설정"에서 정하고 D1(board_settings)에 저장됩니다.
+// 순서 바꾸기와 고정은 관리자가 /edit/story 화면의 "게시판 설정"에서 정하고 D1(board_settings)에 저장됩니다.
 import organic from "../data/organic.json";
 import videos from "../data/videos.json";
-import company from "../data/company.json";
 import youtube from "../data/youtube.json";
 import type { LatestVideo } from "./youtube";
 
@@ -59,23 +58,6 @@ export const YEOSU_RE = /청년여수/;
 export function storyRows(): StoryRow[] {
   const latest = youtube as LatestVideo[];
   return [
-    {
-      key: "notice",
-      label: "공지사항",
-      href: "/story/notices",
-      desc: "회사의 공고와 소식입니다.",
-      live: { board: "notice", mode: "replace" },
-      items: [
-        {
-          id: `notice:${company.notice.slug}`,
-          kind: "text",
-          title: company.notice.title,
-          date: company.notice.date,
-          href: `/story/notices/${company.notice.slug}`,
-          ratio: "tall",
-        },
-      ],
-    },
     {
       key: "tv",
       label: "FARMUS TV",
