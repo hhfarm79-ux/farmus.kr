@@ -3,6 +3,7 @@
 // 화면 편집(/edit)으로 고친 글·사진은 페이지를 보낼 때 덮어씁니다 (server/page-edits.mjs).
 import { onRequest as api } from "../functions/api/[[path]].js";
 import { onRequest as instagram } from "../functions/api/instagram.js";
+import { handleYouTube } from "../server/youtube.mjs";
 import { renderPostPage } from "../server/post-page.mjs";
 import { readSession } from "../server/auth.mjs";
 import { applyEdits, editLoginPage, loadEdits, pagePath } from "../server/page-edits.mjs";
@@ -46,6 +47,7 @@ export default {
     const base = { request, env, waitUntil: (p) => ctx.waitUntil(p) };
 
     if (path === "/api/instagram") return instagram({ ...base, params: {} });
+    if (path === "/api/youtube") return handleYouTube(request, ctx);
     if (path.startsWith("/api/")) {
       const rest = path.slice("/api/".length).split("/").filter(Boolean);
       return api({ ...base, params: { path: rest } });
