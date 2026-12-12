@@ -7,8 +7,6 @@ export const contact = {
   phoneHref: "tel:+827081501117",
   hq: "서울시 강남구 역삼로 140",
   branch: "전북 무주군 안성면 덕산로 269",
-  hqMap: "https://map.naver.com/p/search/서울시%20강남구%20역삼로%20140",
-  branchMap: "https://map.naver.com/p/search/전북%20무주군%20안성면%20덕산로%20269",
 };
 
 export const sns = [
