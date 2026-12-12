@@ -24,3 +24,18 @@ export function fillSlots(videos: LatestVideo[], slots: number) {
   }
   return picked;
 }
+
+/**
+ * 여러 줄로 채웁니다. 줄마다 fillSlots 와 같은 규칙으로 채우고,
+ * 그 줄에 들어가지 않아 건너뛴 가로 영상은 다음 줄 맨 앞 후보로 넘깁니다.
+ */
+export function fillRows(videos: LatestVideo[], slots: number, rows: number) {
+  const picked: LatestVideo[] = [];
+  let rest = [...videos];
+  for (let row = 0; row < rows && rest.length; row++) {
+    const line = fillSlots(rest, slots);
+    picked.push(...line);
+    rest = rest.filter((video) => !line.includes(video));
+  }
+  return picked;
+}
