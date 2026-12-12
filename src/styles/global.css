@@ -576,22 +576,6 @@ h1,
   background: #f7f4ee;
 }
 
-.place-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.place {
-  background: white;
-  border-radius: 18px;
-  padding: 1.2rem 1.2rem 1.3rem;
-}
-
-.place h3 {
-  margin: 0 0 0.3rem;
-}
-
 .doc {
   background: white;
   border-radius: 18px;
@@ -1437,7 +1421,6 @@ details.faq-item summary {
   .sns-board,
   .form-grid,
   .ai-grid,
-  .place-grid,
   .step-block,
   .split,
   .gallery {
