@@ -1,21 +1,56 @@
 /* 팜어스 화면 편집 — /edit/ 에서만 불러옵니다. */
 .fe-on [data-e].fe-text { outline: 1px dashed rgba(0, 152, 80, 0.45); outline-offset: 3px; cursor: text; }
-.fe-on [data-e].fe-text:hover { outline: 2px dashed #009850; background: rgba(0, 152, 80, 0.05); }
-.fe-on [data-e].fe-text:focus { outline: 2px solid #009850; background: rgba(255, 255, 255, 0.85); color: inherit; }
+.fe-on [data-e].fe-text:hover { outline: 2px dashed #009850; background-color: rgba(0, 152, 80, 0.05); }
+.fe-on [data-e].fe-text:focus { outline: 2px solid #009850; }
 .fe-on img.fe-img { cursor: pointer; outline: 1px dashed rgba(0, 152, 80, 0.5); outline-offset: -2px; }
 .fe-on img.fe-img:hover { outline: 3px solid #009850; filter: brightness(0.92); }
 .fe-on .fe-dirty { outline: 2px solid #f0a020 !important; }
 .fe-on .fe-reset-mark { opacity: 0.55; }
 .fe-on [data-edited] { box-shadow: inset 3px 0 0 rgba(0, 152, 80, 0.5); }
-#fe-bar { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; width: min(340px, calc(100vw - 32px)); box-sizing: border-box;
-  background: #fff; color: #1b2a20; border: 1px solid #cfe0d4; border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
-  padding: 12px 14px; font: 14px/1.5 Pretendard, "Noto Sans KR", system-ui, sans-serif; }
-#fe-bar .fe-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
-#fe-bar .fe-count { color: #5b6b60; font-size: 13px; margin-left: auto; }
-#fe-bar button, #fe-bar a { font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 9px; border: 1px solid #cfe0d4; background: #f5faf6; color: #1b2a20; cursor: pointer; text-decoration: none; }
-#fe-bar .fe-save { background: #009850; color: #fff; border-color: #009850; font-weight: 700; padding: 7px 18px; }
-#fe-bar button:disabled { opacity: 0.45; cursor: default; }
-#fe-bar .fe-msg { margin: 0 0 4px; font-size: 13px; color: #00703b; min-height: 1em; }
-#fe-bar .fe-msg.err { color: #c0392b; }
-#fe-bar .fe-help { margin: 0; font-size: 12px; color: #7a877e; }
-@media print { #fe-bar { display: none; } }
+.fe-on [data-fe-new] { box-shadow: inset 3px 0 0 rgba(240, 160, 32, 0.7); }
+.fe-on .fe-hidden { outline: 2px dashed #c0392b !important; }
+
+/* 고른 칸 테두리와 손잡이 */
+#fe-frame { position: absolute; z-index: 2147482999; pointer-events: none; border: 2px solid #1a73e8; box-sizing: border-box; margin: -2px 0 0 -2px; padding: 0; }
+#fe-frame[hidden] { display: none; }
+#fe-frame .fe-h, #fe-frame .fe-grip { position: absolute; pointer-events: auto; touch-action: none; background: #fff; border: 2px solid #1a73e8; box-sizing: border-box; }
+#fe-frame .fe-h-e { right: -7px; top: 50%; width: 12px; height: 26px; margin-top: -13px; border-radius: 6px; cursor: ew-resize; }
+#fe-frame .fe-h-s { bottom: -7px; left: 50%; width: 26px; height: 12px; margin-left: -13px; border-radius: 6px; cursor: ns-resize; }
+#fe-frame .fe-h-se { right: -8px; bottom: -8px; width: 14px; height: 14px; border-radius: 3px; cursor: nwse-resize; background: #1a73e8; }
+#fe-frame .fe-grip { left: -2px; top: -26px; height: 24px; padding: 0 8px; border-radius: 6px 6px 0 0; background: #1a73e8; color: #fff; font: 700 14px/20px system-ui, sans-serif; cursor: move; }
+#fe-frame .fe-size-tip { position: absolute; right: 0; top: -24px; font: 12px/20px system-ui, sans-serif; background: #1b2a20; color: #fff; padding: 0 6px; border-radius: 4px; }
+#fe-frame .fe-size-tip:empty { display: none; }
+#fe-frame.fe-dragging { border-style: dashed; }
+
+/* 아래쪽 도구 막대 */
+#fe-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-start;
+  background: #fff; color: #1b2a20; border-top: 1px solid #cfe0d4; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
+  padding: 8px 12px; font: 13px/1.4 Pretendard, "Noto Sans KR", system-ui, sans-serif; max-height: 46vh; overflow-y: auto; }
+#fe-dock * { box-sizing: border-box; }
+#fe-dock .fe-tools { flex: 1 1 640px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#fe-dock .fe-target { flex-basis: 100%; font-weight: 700; color: #1a73e8; font-size: 12px; }
+#fe-dock .fe-grp { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; padding-right: 8px; border-right: 1px solid #e3ebe5; }
+#fe-dock .fe-grp:last-child { border-right: 0; }
+#fe-dock button, #fe-dock a, #fe-dock select, #fe-dock input { font: inherit; font-size: 13px; height: 30px; padding: 0 9px; border-radius: 7px; border: 1px solid #cfe0d4; background: #f5faf6; color: #1b2a20; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; min-height: 0; width: auto; line-height: 1; }
+#fe-dock select { max-width: 150px; padding-right: 4px; }
+#fe-dock input[type="number"] { width: 58px; padding: 0 4px; cursor: text; background: #fff; }
+#fe-dock .fe-size { width: 52px; }
+#fe-dock .fe-lbl { font-size: 12px; color: #5b6b60; margin-right: 2px; }
+#fe-dock .fe-num { display: inline-flex; gap: 3px; align-items: center; font-size: 12px; color: #5b6b60; }
+#fe-dock .fe-color { position: relative; display: inline-flex; align-items: center; height: 30px; border: 1px solid #cfe0d4; border-radius: 7px; padding: 0 2px 0 7px; background: #f5faf6; gap: 2px; }
+#fe-dock .fe-color input { width: 26px; height: 24px; padding: 0; border: 0; background: none; }
+#fe-dock button.on { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+#fe-dock button:disabled, #fe-dock input:disabled, #fe-dock select:disabled { opacity: 0.4; cursor: default; }
+#fe-dock [hidden] { display: none !important; }
+#fe-dock .fe-side { flex: 0 1 380px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+#fe-dock .fe-count { color: #5b6b60; font-size: 12px; }
+#fe-dock .fe-save { background: #009850; color: #fff; border-color: #009850; font-weight: 700; padding: 0 18px; }
+#fe-dock .fe-msg { flex-basis: 100%; margin: 0; font-size: 12px; color: #00703b; min-height: 1em; text-align: right; }
+#fe-dock .fe-msg.err { color: #c0392b; }
+#fe-dock.fe-folded .fe-tools { display: none; }
+@media (max-width: 720px) {
+  #fe-dock { max-height: 52vh; }
+  #fe-dock .fe-side { justify-content: flex-start; }
+  #fe-dock .fe-msg { text-align: left; }
+}
+@media print { #fe-dock, #fe-frame { display: none; } }
