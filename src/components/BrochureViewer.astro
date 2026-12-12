@@ -1,0 +1,540 @@
+---
+// 회사소개서를 한 장씩 넘겨 보는 뷰어.
+// 모든 페이지 <img>는 화면에 그대로 두고 한 장만 보이게 하므로, 화면 편집(/edit)이
+// 페이지마다 사진 바꾸기 표시(data-e)를 그대로 붙입니다. 미리보기 그림은 <button> 안에
+// 있어서 편집 대상에서 빠지고, 큰 그림 주소를 따라갑니다.
+interface Page {
+  src: string;
+  w: number;
+  h: number;
+  alt?: string;
+}
+interface Props {
+  pages: Page[];
+  title?: string;
+}
+const { pages, title = "회사소개서" } = Astro.props;
+const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
+---
+
+<div class="bv" data-bv style={`--bv-ratio:${ratio}`} aria-roledescription="carousel" aria-label={title}>
+  <div class="bv-top">
+    <span class="bv-count" aria-live="polite"><b data-bv-now>1</b> / {pages.length}</span>
+    <div class="bv-tools">
+      <button type="button" class="bv-tool" data-bv-zoom hidden aria-pressed="false">확대</button>
+      <button type="button" class="bv-tool" data-bv-full aria-pressed="false">크게 보기</button>
+    </div>
+  </div>
+
+  <div class="bv-stage" data-bv-stage>
+    {pages.map((page, i) => (
+      <figure class:list={["bv-page", { "is-on": i === 0 }]} data-bv-page aria-roledescription="slide" aria-label={`${i + 1} / ${pages.length}쪽`} aria-hidden={i === 0 ? "false" : "true"}>
+        <img src={page.src} alt={`${page.alt || title} ${i + 1}쪽`} width={page.w} height={page.h} loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" />
+      </figure>
+    ))}
+    <button type="button" class="bv-arrow bv-prev" data-bv-prev aria-label="이전 쪽">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="bv-arrow bv-next" data-bv-next aria-label="다음 쪽">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+
+  <div class="bv-bar" aria-hidden="true"><span data-bv-progress></span></div>
+
+  <div class="bv-thumbs" data-bv-thumbs>
+    {pages.map((page, i) => (
+      <button type="button" class:list={["bv-thumb", { "is-on": i === 0 }]} data-bv-thumb={i} aria-label={`${i + 1}쪽으로 가기`}>
+        <img src={page.src} alt="" width={page.w} height={page.h} loading="lazy" decoding="async" draggable="false" />
+        <span>{i + 1}</span>
+      </button>
+    ))}
+  </div>
+
+  <button type="button" class="bv-close" data-bv-close aria-label="크게 보기 닫기">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+</div>
+
+<style>
+  .bv {
+    --bv-gap: 0.9rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bv-gap);
+    width: 100%;
+    max-width: 860px;
+    margin-inline: auto;
+  }
+  .bv-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .bv-count {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .bv-count b {
+    color: var(--color-ink);
+    font-size: 1.15rem;
+  }
+  .bv-tools {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .bv-tool {
+    border: 1px solid var(--color-line);
+    background: white;
+    color: var(--color-ink);
+    border-radius: 999px;
+    padding: 0.35rem 0.95rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .bv-tool:hover,
+  .bv-tool[aria-pressed="true"] {
+    border-color: var(--color-brand);
+    color: var(--color-brand-dark);
+  }
+
+  .bv-stage {
+    position: relative;
+    aspect-ratio: var(--bv-ratio);
+    background: white;
+    border-radius: 14px;
+    box-shadow:
+      0 1px 2px rgb(23 33 28 / 0.06),
+      0 14px 34px -14px rgb(23 33 28 / 0.28);
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .bv-page {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(var(--bv-from, 0));
+    transition:
+      opacity 0.32s ease,
+      transform 0.32s ease,
+      visibility 0s linear 0.32s;
+  }
+  .bv-page.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.32s ease,
+      transform 0.32s ease;
+  }
+  .bv-page img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .bv-arrow {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-ink);
+    box-shadow: 0 4px 14px rgb(23 33 28 / 0.2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  @media (hover: hover) {
+    .bv-arrow:hover {
+      background: var(--color-brand);
+      color: white;
+    }
+  }
+  .bv-arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .bv-arrow svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .bv-prev {
+    left: 12px;
+  }
+  .bv-next {
+    right: 12px;
+  }
+
+  .bv-bar {
+    height: 3px;
+    background: var(--color-line);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bv-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--color-brand);
+    transition: width 0.32s ease;
+  }
+
+  .bv-thumbs {
+    display: flex;
+    gap: 0.55rem;
+    overflow-x: auto;
+    padding: 0.2rem 0.1rem 0.5rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .bv-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 112px;
+    aspect-ratio: var(--bv-ratio);
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    cursor: pointer;
+    opacity: 0.6;
+    scroll-snap-align: center;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .bv-thumb:hover {
+    opacity: 0.9;
+  }
+  .bv-thumb.is-on {
+    opacity: 1;
+    border-color: var(--color-brand);
+  }
+  .bv-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .bv-thumb span {
+    position: absolute;
+    left: 4px;
+    bottom: 3px;
+    font-size: 0.7rem;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgb(23 33 28 / 0.7);
+    color: white;
+  }
+
+  .bv-close {
+    display: none;
+  }
+
+  /* 크게 보기: 화면 전체를 덮는 어두운 보기 */
+  .bv.is-full {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    max-width: none;
+    margin: 0;
+    background: #111614;
+    padding: 0.8rem 1rem 0.6rem;
+    grid-template-rows: auto 1fr auto auto;
+    --bv-gap: 0.6rem;
+  }
+  .bv.is-full .bv-count,
+  .bv.is-full .bv-count b {
+    color: #e9eee9;
+  }
+  .bv.is-full .bv-tools {
+    margin-right: 3.2rem;
+  }
+  .bv.is-full .bv-tool {
+    background: transparent;
+    color: #e9eee9;
+    border-color: rgb(255 255 255 / 0.3);
+  }
+  .bv.is-full .bv-tool[aria-pressed="true"] {
+    border-color: #7fd3a8;
+    color: #7fd3a8;
+  }
+  .bv.is-full .bv-stage {
+    aspect-ratio: auto;
+    min-height: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .bv.is-full .bv-page img {
+    cursor: default;
+  }
+  .bv.is-full .bv-bar {
+    background: rgb(255 255 255 / 0.15);
+  }
+  .bv.is-full .bv-thumb {
+    width: 84px;
+  }
+  .bv.is-full .bv-close {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 0.55rem;
+    right: 0.8rem;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 0;
+    background: rgb(255 255 255 / 0.12);
+    color: white;
+    cursor: pointer;
+  }
+  .bv-close svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  /* 확대: 지금 쪽을 두 배로 키우고 손가락·마우스로 움직여 봅니다 */
+  .bv.is-zoomed .bv-stage {
+    overflow: auto;
+    touch-action: auto;
+    cursor: grab;
+  }
+  .bv.is-zoomed .bv-page.is-on {
+    position: relative;
+    inset: auto;
+    width: 170%;
+    height: auto;
+  }
+  .bv.is-zoomed .bv-page.is-on img {
+    height: auto;
+  }
+  .bv.is-zoomed .bv-arrow {
+    position: fixed;
+  }
+
+  @media (max-width: 720px) {
+    .bv-arrow {
+      width: 38px;
+      height: 38px;
+    }
+    .bv-arrow svg {
+      width: 18px;
+      height: 18px;
+    }
+    .bv-prev {
+      left: 6px;
+    }
+    .bv-next {
+      right: 6px;
+    }
+    .bv-stage {
+      border-radius: 10px;
+    }
+    .bv-thumb {
+      width: 84px;
+    }
+    .bv.is-full {
+      padding: 0.6rem 0.4rem 0.4rem;
+    }
+    .bv.is-full .bv-thumbs {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bv-page,
+    .bv-page.is-on,
+    .bv-bar span {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-bv]")) {
+    const stage = root.querySelector<HTMLElement>("[data-bv-stage]")!;
+    const pages = [...root.querySelectorAll<HTMLElement>("[data-bv-page]")];
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>("[data-bv-thumb]")];
+    const thumbBox = root.querySelector<HTMLElement>("[data-bv-thumbs]")!;
+    const now = root.querySelector<HTMLElement>("[data-bv-now]")!;
+    const progress = root.querySelector<HTMLElement>("[data-bv-progress]")!;
+    const prev = root.querySelector<HTMLButtonElement>("[data-bv-prev]")!;
+    const next = root.querySelector<HTMLButtonElement>("[data-bv-next]")!;
+    const fullBtn = root.querySelector<HTMLButtonElement>("[data-bv-full]")!;
+    const zoomBtn = root.querySelector<HTMLButtonElement>("[data-bv-zoom]")!;
+    const closeBtn = root.querySelector<HTMLButtonElement>("[data-bv-close]")!;
+    const total = pages.length;
+    let index = 0;
+    let inView = false;
+
+    // 미리보기 그림은 큰 그림 주소를 따라갑니다 (편집기로 사진을 바꿔도 함께 바뀜).
+    pages.forEach((page, i) => {
+      const img = page.querySelector("img")!;
+      const thumbImg = thumbs[i]?.querySelector("img");
+      if (!thumbImg) return;
+      const sync = () => {
+        const src = img.currentSrc || img.getAttribute("src");
+        if (src && thumbImg.getAttribute("src") !== src) thumbImg.setAttribute("src", src);
+      };
+      sync();
+      new MutationObserver(sync).observe(img, { attributes: true, attributeFilter: ["src"] });
+    });
+
+    function setZoom(on: boolean) {
+      root.classList.toggle("is-zoomed", on);
+      zoomBtn.setAttribute("aria-pressed", String(on));
+      zoomBtn.textContent = on ? "축소" : "확대";
+      requestAnimationFrame(() => {
+        // 확대하면 가운데부터 보여 줍니다.
+        stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+        stage.scrollTop = 0;
+      });
+    }
+
+    function show(to: number, opts: { focusThumb?: boolean } = {}) {
+      to = Math.max(0, Math.min(total - 1, to));
+      if (to === index && pages[to].classList.contains("is-on")) return;
+      const dir = to > index ? 1 : -1;
+      if (root.classList.contains("is-zoomed")) setZoom(false);
+      pages.forEach((page, i) => {
+        const on = i === to;
+        page.style.setProperty("--bv-from", on ? `${dir * 24}px` : `${-dir * 24}px`);
+        page.classList.toggle("is-on", on);
+        page.setAttribute("aria-hidden", String(!on));
+      });
+      thumbs.forEach((t, i) => t.classList.toggle("is-on", i === to));
+      index = to;
+      update();
+      // 앞뒤 쪽은 미리 불러 둡니다.
+      for (const n of [to - 1, to + 1, to + 2]) {
+        const img = pages[n]?.querySelector("img");
+        if (img) img.loading = "eager";
+      }
+      const t = thumbs[to];
+      if (t) {
+        const left = t.offsetLeft - thumbBox.clientWidth / 2 + t.clientWidth / 2;
+        thumbBox.scrollTo({ left, behavior: "smooth" });
+        if (opts.focusThumb) t.focus({ preventScroll: true });
+      }
+    }
+
+    function update() {
+      now.textContent = String(index + 1);
+      progress.style.width = `${((index + 1) / total) * 100}%`;
+      prev.disabled = index === 0;
+      next.disabled = index === total - 1;
+    }
+
+    let scrollY = 0;
+    function setFull(on: boolean) {
+      if (on === root.classList.contains("is-full")) return;
+      if (on) scrollY = window.scrollY;
+      root.classList.toggle("is-full", on);
+      document.documentElement.style.overflow = on ? "hidden" : "";
+      fullBtn.setAttribute("aria-pressed", String(on));
+      fullBtn.textContent = on ? "작게 보기" : "크게 보기";
+      zoomBtn.hidden = !on;
+      if (!on) {
+        setZoom(false);
+        window.scrollTo({ top: scrollY });
+      }
+      requestAnimationFrame(() => show(index));
+    }
+
+    prev.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    thumbs.forEach((t, i) => t.addEventListener("click", () => show(i)));
+    fullBtn.addEventListener("click", () => setFull(!root.classList.contains("is-full")));
+    closeBtn.addEventListener("click", () => setFull(false));
+    zoomBtn.addEventListener("click", () => setZoom(!root.classList.contains("is-zoomed")));
+
+    // 그림을 누르면 크게 보기. (화면 편집 중에는 편집기가 먼저 받아서 사진 바꾸기가 됩니다.)
+    stage.addEventListener("click", (e) => {
+      if (moved) return;
+      if (!(e.target as HTMLElement).closest("img")) return;
+      if (!root.classList.contains("is-full")) setFull(true);
+    });
+
+    // 옆으로 밀어서 넘기기 (손가락·마우스 모두)
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    let moved = false;
+    stage.addEventListener("pointerdown", (e) => {
+      if (root.classList.contains("is-zoomed") || (e.target as HTMLElement).closest("button")) return;
+      tracking = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (tracking && Math.abs(e.clientX - startX) > 8) moved = true;
+    });
+    const end = (e: PointerEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) show(index + (dx < 0 ? 1 : -1));
+      setTimeout(() => (moved = false), 0);
+    };
+    stage.addEventListener("pointerup", end);
+    stage.addEventListener("pointercancel", () => (tracking = false));
+
+    // 확대했을 때 마우스로 끌어서 움직이기
+    let drag: { x: number; y: number; l: number; t: number } | null = null;
+    stage.addEventListener("mousedown", (e) => {
+      if (!root.classList.contains("is-zoomed")) return;
+      e.preventDefault();
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop };
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!drag) return;
+      stage.scrollLeft = drag.l - (e.clientX - drag.x);
+      stage.scrollTop = drag.t - (e.clientY - drag.y);
+    });
+    window.addEventListener("mouseup", () => (drag = null));
+
+    // 키보드: ← → 넘기기, Home/End 처음·끝, Esc 닫기
+    new IntersectionObserver(([entry]) => (inView = entry.isIntersecting), { threshold: 0.35 }).observe(stage);
+    document.addEventListener("keydown", (e) => {
+      const full = root.classList.contains("is-full");
+      if (!full && !inView) return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") show(index + 1);
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") show(index - 1);
+      else if (e.key === "Home" && full) show(0);
+      else if (e.key === "End" && full) show(total - 1);
+      else if (e.key === "Escape" && full) setFull(false);
+      else return;
+      e.preventDefault();
+    });
+
+    update();
+  }
+</script>
