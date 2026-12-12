@@ -2,14 +2,11 @@
 import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import StoryNav from "../../components/StoryNav.astro";
-import YouTube from "../../components/YouTube.astro";
-import youtube from "../../data/youtube.json";
-import { isWide } from "../../lib/youtube";
+import YouTubeLatest from "../../components/YouTubeLatest.astro";
 import { YEOSU_RE } from "../../lib/story";
 import { sns, yeosu } from "../../lib/site";
 
 const description = "청년여수영농조합법인(NEXT YEOSU AGRO)과 팜어스가 함께한 영상과 소식입니다.";
-const clips = youtube.filter((video) => YEOSU_RE.test(video.title));
 ---
 
 <Base title={`${yeosu.ko} (${yeosu.en})`} description={description}>
@@ -24,15 +21,7 @@ const clips = youtube.filter((video) => YEOSU_RE.test(video.title));
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <h2>영상</h2>
-      {clips.length ? (
-        <div class="shorts-grid">
-          {clips.map((video) => (
-            <YouTube variant={isWide(video) ? "landscape" : "short"} id={video.id} title={video.title} date={video.published} />
-          ))}
-        </div>
-      ) : (
-        <p class="muted">최근 영상이 아직 없습니다.</p>
-      )}
+      <YouTubeLatest rows={3} match={YEOSU_RE.source} emptyText="최근 영상이 아직 없습니다." />
       <p><a class="more" href={sns[0].href} target="_blank" rel="noopener noreferrer">@farmuskr 채널 열기</a></p>
       <div data-live-board="story" data-live-category="yeosu" data-live-hide-empty="1" hidden>
         <h2 style="margin-top:2.2rem">소식</h2>
