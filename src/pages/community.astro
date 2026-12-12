@@ -44,7 +44,7 @@ const description = "팜어스 공지사항, 유튜브, 인스타그램, 페이�
       <div class="phone-block">
         <p class="eyebrow">전화 문의</p>
         <h2>협업과 안내는 전화로 받습니다</h2>
-        <p><a class="phone-number" href={contact.phoneHref}>{contact.phone}</a></p>
+        <p class="contact-lines"><a class="phone-number" href={contact.phoneHref} aria-label={`전화 걸기 ${contact.phone}`}>{contact.phone}</a><span class="contact-sep" aria-hidden="true">|</span><a class="phone-number contact-email" href={contact.emailHref} aria-label={`이메일 보내기 ${contact.email}`}>{contact.email}</a></p>
         <p class="muted">모바일에서는 번호를 누르면 바로 연결됩니다. 평일에 연락 주세요.</p>
       </div>
     </div>

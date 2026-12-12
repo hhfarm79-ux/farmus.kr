@@ -637,6 +637,31 @@ h1,
   text-decoration: none;
 }
 
+/* 소통 페이지 전화 문의 카드: 전화번호와 이메일을 같은 크기·색으로, 좁은 화면에서는 이메일이 아래 줄로 */
+.contact-lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.9rem;
+  row-gap: 0;
+  margin: 0;
+}
+
+.contact-sep {
+  color: var(--color-brand);
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 300;
+  opacity: 0.6;
+}
+
+.phone-number:hover,
+.phone-number:focus-visible { text-decoration: underline; text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
+
+@media (max-width: 720px) {
+  .contact-sep { display: none; }
+  .contact-email { font-size: clamp(1.5rem, 8.2vw, 3.4rem); overflow-wrap: anywhere; }
+}
+
 .footer-phone {
   display: inline-block;
   color: white;
