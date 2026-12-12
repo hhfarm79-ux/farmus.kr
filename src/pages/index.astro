@@ -1,8 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
-import SnsIcons from "../components/SnsIcons.astro";
-import { steps, contact, sns } from "../lib/site";
+import { steps, contact } from "../lib/site";
 import brands from "../data/brands.json";
 import organic from "../data/organic.json";
 
@@ -121,18 +120,11 @@ const description = "팜어스 주식회사는 재배 관리부터 가공·품�
         <div>
           <p class="eyebrow">Community</p>
           <h2>요즘의 팜어스</h2>
-          <p class="muted">유튜브의 최근 영상과 인스타그램, 페이스북, 네이버 카페로 이어집니다.</p>
+          <p class="muted">유튜브의 최근 영상을 모았습니다.</p>
         </div>
         <a class="more" href="/community">소통 페이지</a>
       </div>
-      <YouTubeLatest />
-      <div class="panel" style="margin-top:1.4rem">
-          <p class="eyebrow">Instagram · Facebook · Cafe</p>
-          <h3>@farmuskr</h3>
-          <p class="muted">인스타그램 피드는 토큰을 연결하면 소통 페이지에 최근 사진이 붙습니다. 지금은 각 채널로 바로 갈 수 있습니다.</p>
-          <SnsIcons tone="dark" />
-          <p><a class="more" href={sns[3].href} target="_blank" rel="noopener noreferrer">네이버 카페 참여하기</a></p>
-        </div>
+      <YouTubeLatest rows={2} />
     </div>
   </section>
 
