@@ -1,0 +1,69 @@
+---
+import YouTube from "./YouTube.astro";
+import youtube from "../data/youtube.json";
+import { fillSlots, isWide } from "../lib/youtube";
+
+// 빌드 때 받아 둔 목록으로 먼저 그리고, 페이지가 열리면 /api/youtube 로 최신 목록을 다시 받아
+// 새 영상(쇼츠 포함)이 있으면 그 자리에서 바꿉니다. 그래서 사이트를 다시 올리지 않아도 됩니다.
+const slots = 5;
+---
+
+<div class="shorts-grid" data-yt-live={slots}>
+  {fillSlots(youtube, slots).map((video) => <YouTube variant={isWide(video) ? "landscape" : "short"} id={video.id} title={video.title} date={video.published} />)}
+</div>
+
+<script>
+  import { fillSlots, isWide, type LatestVideo } from "../lib/youtube";
+
+  function card(video: LatestVideo) {
+    const wide = isWide(video);
+    const figure = document.createElement("figure");
+    figure.className = `yt-card ${wide ? "landscape" : "short"}`;
+    const button = document.createElement("button");
+    button.className = "yt";
+    button.type = "button";
+    button.dataset.yt = video.id;
+    button.setAttribute("aria-label", `${video.title} 재생`);
+    const img = document.createElement("img");
+    const fallback = `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`;
+    img.src = `https://i.ytimg.com/vi/${video.id}/${wide ? "maxresdefault" : "oar2"}.jpg`;
+    img.dataset.fallback = fallback;
+    img.alt = "";
+    img.width = 405;
+    img.height = 720;
+    img.addEventListener("error", () => {
+      if (!img.src.endsWith(fallback)) img.src = fallback;
+    });
+    const play = document.createElement("span");
+    play.className = "yt-play";
+    play.setAttribute("aria-hidden", "true");
+    button.append(img, play);
+    const caption = document.createElement("figcaption");
+    caption.textContent = video.title;
+    figure.append(button, caption);
+    if (video.published) {
+      const date = document.createElement("span");
+      date.className = "yt-date";
+      date.textContent = video.published.replaceAll("-", ".");
+      figure.append(date);
+    }
+    return figure;
+  }
+
+  const grids = document.querySelectorAll<HTMLElement>("[data-yt-live]");
+  if (grids.length) {
+    fetch("/api/youtube")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((videos: LatestVideo[] | null) => {
+        if (!Array.isArray(videos) || videos.length === 0) return;
+        grids.forEach((grid) => {
+          const picked = fillSlots(videos, Number(grid.dataset.ytLive) || 5);
+          const now = [...grid.querySelectorAll<HTMLElement>("[data-yt]")].map((b) => b.dataset.yt).join(",");
+          if (picked.map((v) => v.id).join(",") === now) return;
+          if (grid.querySelector(".yt.playing")) return; // 재생 중이면 건드리지 않습니다.
+          grid.replaceChildren(...picked.map(card));
+        });
+      })
+      .catch(() => {});
+  }
+</script>

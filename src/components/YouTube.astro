@@ -34,19 +34,18 @@ const dateLabel = date ? date.replaceAll("-", ".") : "";
     });
   });
 
-  document.querySelectorAll<HTMLButtonElement>(".yt").forEach((button) => {
-    if (button.dataset.bound === "1") return;
-    button.dataset.bound = "1";
-    button.addEventListener("click", () => {
-      const id = button.dataset.yt;
-      if (!id || button.classList.contains("playing")) return;
-      button.classList.add("playing");
-      const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
-      frame.title = button.getAttribute("aria-label") || "YouTube";
-      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-      frame.allowFullscreen = true;
-      button.append(frame);
-    });
+  // 문서 전체에서 한 번만 받기 때문에, 나중에 새로 붙은 영상 카드도 눌러서 재생됩니다.
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("button.yt");
+    if (!button) return;
+    const id = button.dataset.yt;
+    if (!id || button.classList.contains("playing")) return;
+    button.classList.add("playing");
+    const frame = document.createElement("iframe");
+    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+    frame.title = button.getAttribute("aria-label") || "YouTube";
+    frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    button.append(frame);
   });
 </script>
