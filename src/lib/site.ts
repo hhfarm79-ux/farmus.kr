@@ -5,6 +5,8 @@ export const contact = {
   businessNumber: "418-81-28931",
   phone: "070. 8150. 1117",
   phoneHref: "tel:+827081501117",
+  email: "farmus@farmus.kr",
+  emailHref: "mailto:farmus@farmus.kr",
   hq: "서울시 강남구 역삼로 140",
   branch: "전북 무주군 안성면 덕산로 269",
 };
