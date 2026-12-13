@@ -3,12 +3,12 @@ export const companyName = "팜어스 주식회사";
 export const contact = {
   representative: "윤상현",
   businessNumber: "418-81-28931",
-  phone: "070-8150-1117",
+  phone: "070. 8150. 1117",
   phoneHref: "tel:+827081501117",
-  hq: "서울시 강남구 역삼로 140 청암빌딩 3층",
+  email: "farmus@farmus.kr",
+  emailHref: "mailto:farmus@farmus.kr",
+  hq: "서울시 강남구 역삼로 140",
   branch: "전북 무주군 안성면 덕산로 269",
-  hqMap: "https://map.naver.com/p/search/서울시%20강남구%20역삼로%20140%20청암빌딩",
-  branchMap: "https://map.naver.com/p/search/전북%20무주군%20안성면%20덕산로%20269",
 };
 
 export const sns = [
@@ -54,10 +54,13 @@ export const steps = [
   },
 ] as const;
 
+// 청년여수영농조합법인 이름 표기: 한글은 .yeosu-name(자간 넓게), 영문은 아래 이름을 씁니다.
+export const yeosu = { ko: "청년여수영농조합법인", en: "NEXT YEOSU AGRO" } as const;
+
 export const storyNav = [
   { href: "/story", label: "전체" },
-  { href: "/story/notices", label: "공지사항" },
   { href: "/story/tv", label: "FARMUS TV" },
   { href: "/story/organic", label: "ORGANIC STORY" },
+  { href: "/story/yeosu", label: "청년여수영농조합법인", className: "yeosu-name" },
   { href: "/story/farmers", label: "Farm & Farmers" },
 ] as const;

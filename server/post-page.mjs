@@ -16,7 +16,7 @@ export async function renderPostPage(context, board) {
   if (!db) return new Response("데이터베이스가 연결되지 않았습니다.", { status: 500 });
   const row = await db.prepare("SELECT * FROM posts WHERE board = ? AND slug = ? AND published = 1").bind(board, slug).first();
   if (!row) return new Response("글을 찾을 수 없습니다.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  const back = board === "notice" ? "/story/notices" : "/story/organic";
+  const back = board === "notice" ? "/community#notice" : "/story/organic";
   const backLabel = board === "notice" ? "공지사항" : "이야기";
   const cover = row.cover ? `<figure class="cover"><img src="${escapeAttr(row.cover)}" alt=""></figure>` : "";
   const html = `<!doctype html>
@@ -36,7 +36,7 @@ export async function renderPostPage(context, board) {
       <nav class="site-nav" aria-label="주요">
         ${NAV.map(([href, en]) => `<a class="nav-link" href="${href}">${en}</a>`).join("")}
       </nav>
-      <a class="header-call" href="tel:+827081501117" aria-label="전화 문의 070-8150-1117"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="header-call-num">070-8150-1117</span></a>
+      <a class="header-call" href="tel:+827081501117" aria-label="전화 문의 070. 8150. 1117"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="header-call-num">070. 8150. 1117</span></a>
     </div>
   </header>
   <main class="site-main">
@@ -56,8 +56,7 @@ export async function renderPostPage(context, board) {
   </main>
   <footer class="site-footer">
     <div class="wrap legal">
-      <span>© ${new Date().getFullYear()} 팜어스 주식회사 · <a href="tel:+827081501117">070-8150-1117</a></span>
-      <a href="/">홈으로</a>
+      <p class="copyright">© All Copyright Reserved by <img src="/brand/logo-white.png" width="66" height="22" alt="farmus" /></p>
     </div>
   </footer>
 </body>

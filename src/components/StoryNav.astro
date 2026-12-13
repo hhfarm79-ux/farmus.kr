@@ -12,7 +12,7 @@ function current(href: string) {
 <nav class="subnav" aria-label="이야기">
   {
     storyNav.map((item) => (
-      <a href={item.href} aria-current={current(item.href) ? "page" : undefined}>
+      <a href={item.href} class={"className" in item ? item.className : undefined} aria-current={current(item.href) ? "page" : undefined}>
         {item.label}
       </a>
     ))

@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import BrochureViewer from "../components/BrochureViewer.astro";
+import FarmusIntro from "../components/FarmusIntro.astro";
 import { companyName, contact } from "../lib/site";
 import company from "../data/company.json";
 
@@ -16,27 +17,13 @@ const description = "팜어스 주식회사의 비전, 2025년 상호 변경, �
     crumbs={[{ label: "회사소개" }]}
   />
 
-  <section class="section" style="padding-top:0">
-    <div class="wrap split">
-      <div class="prose">
-        <h2>비전</h2>
-        <p>
-          팜어스는 좋은 농산물을 포장만 하는 회사가 아닙니다. 재배를 살피고, 가공과 품질을 맞추고, 이름과 상표를 붙인 뒤, 판매할 곳까지 정하는 농업매니지먼트 회사입니다.
-        </p>
-        <p>
-          고객의 시간과 식탁에 남을 이야기를 만드는 일은 계속됩니다. 그 일의 순서를 생산에서 유통으로 다시 적어 두었습니다.
-        </p>
-        <p>
+  <section class="intro intro-about" aria-labelledby="about-intro-title">
+    <div class="intro-body">
+      <FarmusIntro headingId="about-intro-title">
+        <p class="intro-more">
           <a class="more" href="/story/organic">ORGANIC STORY 24편에서 이 생각이 어떻게 시작됐는지 읽을 수 있습니다.</a>
         </p>
-      </div>
-      <div class="gallery contain">
-        {company.intro.slice(0, 4).map((image) => (
-          <figure>
-            <img src={image.src} alt={image.alt} width={image.w} height={image.h} loading="lazy" />
-          </figure>
-        ))}
-      </div>
+      </FarmusIntro>
     </div>
   </section>
 
@@ -115,31 +102,6 @@ const description = "팜어스 주식회사의 비전, 2025년 상호 변경, �
             <div class="card-body"><h3>{cert.title}</h3></div>
           </article>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Locations</p>
-          <h2>오시는 길</h2>
-        </div>
-      </div>
-      <div class="place-grid">
-        <article class="place">
-          <p class="eyebrow">Headquarters</p>
-          <h3>서울 본사</h3>
-          <p>{contact.hq}</p>
-          <p><a class="more" href={contact.hqMap} target="_blank" rel="noopener noreferrer">네이버 지도</a></p>
-        </article>
-        <article class="place">
-          <p class="eyebrow">Branch</p>
-          <h3>무주 지사</h3>
-          <p>{contact.branch}</p>
-          <p><a class="more" href={contact.branchMap} target="_blank" rel="noopener noreferrer">네이버 지도</a></p>
-        </article>
       </div>
     </div>
   </section>

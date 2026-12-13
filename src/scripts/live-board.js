@@ -14,6 +14,7 @@ document.querySelectorAll("[data-live-board]").forEach(async (el) => {
   const category = el.dataset.liveCategory || "";
   const params = new URLSearchParams({ board });
   if (category) params.set("category", category);
+  if (el.dataset.liveOrder) params.set("order", el.dataset.liveOrder);
   try {
     const res = await fetch(`/api/posts?${params}`);
     if (!res.ok) return;

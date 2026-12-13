@@ -321,7 +321,8 @@ h1,
 }
 
 /* 본문 속 긴 링크 문장은 줄바꿈되게 (모바일에서 화면이 옆으로 밀리지 않도록) */
-.prose .more {
+.prose .more,
+.intro-more .more {
   white-space: normal;
 }
 
@@ -581,22 +582,6 @@ h1,
   background: #f7f4ee;
 }
 
-.place-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.place {
-  background: white;
-  border-radius: 18px;
-  padding: 1.2rem 1.2rem 1.3rem;
-}
-
-.place h3 {
-  margin: 0 0 0.3rem;
-}
-
 .doc {
   background: white;
   border-radius: 18px;
@@ -658,6 +643,31 @@ h1,
   text-decoration: none;
 }
 
+/* 소통 페이지 전화 문의 카드: 전화번호와 이메일을 같은 크기·색으로, 좁은 화면에서는 이메일이 아래 줄로 */
+.contact-lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.9rem;
+  row-gap: 0;
+  margin: 0;
+}
+
+.contact-sep {
+  color: var(--color-brand);
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 300;
+  opacity: 0.6;
+}
+
+.phone-number:hover,
+.phone-number:focus-visible { text-decoration: underline; text-underline-offset: 0.12em; text-decoration-thickness: 0.06em; }
+
+@media (max-width: 720px) {
+  .contact-sep { display: none; }
+  .contact-email { font-size: clamp(1.5rem, 8.2vw, 3.4rem); overflow-wrap: anywhere; }
+}
+
 .footer-phone {
   display: inline-block;
   color: white;
@@ -713,9 +723,71 @@ h1,
   color: var(--color-forest);
 }
 
+/* 소통 페이지 「팜어스 SNS」: 하단의 동그란 아이콘을 크게 키운 모양 */
+.sns-corner {
+  text-align: center;
+}
+
+.sns-corner h2 {
+  margin-bottom: 0.3rem;
+}
+
+.sns-row.big {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(1.2rem, 5vw, 3.5rem);
+  margin-top: 1.8rem;
+}
+
+.sns-row.big a {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--color-forest);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sns-row.big svg {
+  box-sizing: content-box;
+  padding: 34px;
+  border-radius: 50%;
+  background: var(--color-forest);
+  color: white;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.sns-row.big a:hover svg,
+.sns-row.big a:focus-visible svg {
+  transform: translateY(-3px);
+  background: var(--color-brand);
+}
+
+@media (max-width: 720px) {
+  .sns-row.big {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    column-gap: 2.5rem;
+    row-gap: 1.4rem;
+  }
+
+  .sns-row.big svg {
+    width: 34px;
+    height: 34px;
+    padding: 28px;
+  }
+}
+
 .legal {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   gap: 1rem;
   flex-wrap: wrap;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
@@ -738,9 +810,43 @@ h1,
 }
 
 .shorts-grid {
+  --cols: 5;
+  --col-gap: 0.75rem;
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem 0.75rem;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: 1rem var(--col-gap);
+}
+
+/* 가로(16:9) 영상: 쇼츠 3칸 넓이, 높이는 옆 쇼츠와 같게 맞춥니다. */
+.yt-card.landscape {
+  grid-column: span 3;
+}
+
+.yt-card.landscape .yt {
+  height: calc((100cqw - (var(--cols) - 1) * var(--col-gap)) / var(--cols) * 16 / 9);
+  border-radius: 16px;
+}
+
+.yt-card.landscape .yt img,
+.yt-card.landscape .yt iframe {
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+
+.yt-card.landscape .yt-play {
+  top: 50%;
+}
+
+.yt-card.landscape figcaption {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.8em;
+  font-size: 0.92rem;
 }
 
 .yt-grid {
@@ -851,6 +957,244 @@ h1,
 
 .yt-card.short .yt iframe {
   aspect-ratio: 9 / 16;
+}
+
+/* 이야기 > 전체: 메뉴마다 한 줄. 높이는 같고, 너비는 사진·영상 비율(16:9 / 9:16 / 1:1)에 따라 정해집니다. */
+.story-rows {
+  display: grid;
+  gap: 2.4rem;
+}
+
+.story-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.story-row {
+  --per: 5;
+  --gap: 0.75rem;
+  container-type: inline-size;
+}
+
+.story-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.story-row-head h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.story-row-head h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.story-row-head p {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+}
+
+.story-row-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.row-move,
+.s-pin {
+  display: none;
+}
+
+.story-rows.editing .row-move,
+.story-rows.editing .s-pin {
+  display: inline-block;
+}
+
+.row-move {
+  border: 1px solid var(--color-line);
+  background: white;
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+}
+
+.story-rows.editing .story-row {
+  outline: 2px dashed var(--color-line);
+  outline-offset: 0.6rem;
+  border-radius: 6px;
+}
+
+.story-strip {
+  /* 기본 높이: 세로 영상 5개가 한 줄에 꼭 맞는 높이 */
+  --h-base: calc((100cqw - (var(--per) - 1) * var(--gap)) / var(--per) * 16 / 9);
+  /* 가로 영상이 섞여도 5개가 한 줄에 다 보이도록 줄 높이를 줄입니다 (--n: 개수, --sum: 비율 합, 스크립트·빌드가 넣음) */
+  --h-fit: calc((100cqw - (var(--n, 5) - 1) * var(--gap)) / var(--sum, 2.8125));
+  --h: min(var(--h-base), var(--h-fit));
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 0.4rem;
+  scrollbar-width: thin;
+}
+
+.story-rows.editing .story-strip {
+  --h: var(--h-base);
+}
+
+.s-item.text .s-title {
+  display: none;
+}
+
+.s-item.text {
+  width: max(calc(var(--h) * 9 / 16), 10.5rem);
+}
+
+.s-item {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--h) * 9 / 16);
+  scroll-snap-align: start;
+}
+
+.s-item.wide {
+  width: calc(var(--h) * 16 / 9);
+}
+
+.s-item.square {
+  width: var(--h);
+}
+
+/* 한 줄에 5개만 (스크립트가 없을 때도) */
+.story-rows:not(.editing) .s-item:nth-child(n + 6) {
+  display: none;
+}
+
+.s-item[hidden] {
+  display: none;
+}
+
+.s-media {
+  position: relative;
+  display: block;
+  height: var(--h);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111;
+}
+
+.s-media img,
+.s-media iframe {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  display: block;
+  border: 0;
+}
+
+.s-media .yt-play {
+  top: 50%;
+}
+
+.s-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.1rem 1rem;
+  background: white;
+  border: 1px solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.s-text span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-brand-dark);
+}
+
+.s-text strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.s-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  padding-top: 0.55rem;
+  min-height: 2.8em;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: inherit;
+  text-decoration: none;
+  box-sizing: content-box;
+}
+
+.s-pin {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.s-pin[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: white;
+}
+
+.s-item.pinned::after {
+  content: "고정";
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--color-brand);
+  color: white;
+}
+
+.s-empty {
+  margin: 0;
+}
+
+/* 청년여수영농조합법인(NEXT YEOSU AGRO) 이름: 자간을 넓게, 메뉴 버튼은 조금 길게 */
+.yeosu-name,
+h1.yeosu-name,
+h2.yeosu-name {
+  letter-spacing: 0.06em;
+}
+
+.subnav a.yeosu-name {
+  padding-inline: 1.35rem;
+  letter-spacing: 0.08em;
 }
 
 .cafe-banner {
@@ -1108,16 +1452,34 @@ details.faq-item summary {
   .sns-board,
   .form-grid,
   .ai-grid,
-  .place-grid,
   .step-block,
   .split,
   .gallery {
     grid-template-columns: 1fr;
   }
 
-  .gallery,
-  .shorts-grid {
+  .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shorts-grid {
+    --cols: 2;
+  }
+
+  /* 좁은 화면에서는 줄을 옆으로 밀어 봅니다. 가로 영상이 화면 폭의 85%가 되는 높이입니다. */
+  .story-strip,
+  .story-rows.editing .story-strip {
+    --h: calc(100cqw * 0.85 * 9 / 16);
+  }
+
+  /* 두 칸 화면에서는 가로 영상이 한 줄 전체를 쓰고 원래 16:9 비율로 보입니다. */
+  .yt-card.landscape {
+    grid-column: 1 / -1;
+  }
+
+  .yt-card.landscape .yt {
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 
   .step-block {
@@ -1158,7 +1520,7 @@ details.faq-item summary {
   .pager,
   .legal {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .logo img {
@@ -1188,5 +1550,211 @@ details.faq-item summary {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+.legal .copyright {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.legal .copyright img {
+  display: block;
+  height: 1.35em;
+  width: auto;
+}
+
+/* 소통 > 맨 위 공지사항 */
+.notice-top {
+  padding: 2.4rem 0 0.4rem;
+}
+
+/* 첫 화면: 팜어스 소개 (손 사진 + 소개글) */
+.intro {
+  background: #0e100f;
+  color: #f4f2ec;
+}
+
+.intro-photo {
+  position: relative;
+}
+
+.intro-photo img {
+  display: block;
+  width: 100%;
+  /* 사진 비율(2400×1696)보다 높아지지 않게 해서 좌우가 잘리지 않도록 */
+  height: min(70.67vw, calc(100svh - var(--header-h)));
+  object-fit: cover;
+  object-position: center 68%;
+}
+
+.intro-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: linear-gradient(to bottom, rgba(14, 16, 15, 0), #0e100f);
+  pointer-events: none;
+}
+
+.intro-body {
+  padding: 1.5rem 1.25rem 5rem;
+}
+
+.intro-text {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: 1.12rem;
+  line-height: 1.95;
+  color: rgba(244, 242, 236, 0.84);
+  word-break: keep-all;
+}
+
+.intro-text p {
+  margin: 0 0 1.5rem;
+}
+
+.intro-text strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+.intro-eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6fd3a0;
+}
+
+.intro-title {
+  font-weight: 750;
+  line-height: 1.18;
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  letter-spacing: -0.01em;
+  margin: 0 0 1.4rem;
+}
+
+.intro-bar {
+  color: #6fd3a0;
+  font-weight: 400;
+}
+
+.intro-lead {
+  font-size: 1.22rem;
+  color: #fff;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.intro-quote {
+  margin-top: 2.6rem !important;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 750;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.intro-chain {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: 0 0 0.9rem;
+  padding: 1.15rem 1.5rem;
+  border: 1px solid rgba(111, 211, 160, 0.35);
+  border-radius: 10px;
+}
+
+.intro-chain li {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: clamp(0.95rem, 1.9vw, 1.2rem);
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.intro-chain li:last-child {
+  flex: 0 0 auto;
+}
+
+.intro-chain li:not(:last-child)::after {
+  content: "→";
+  flex: 1 1 auto;
+  text-align: center;
+  color: #6fd3a0;
+  font-weight: 400;
+}
+
+.intro-close {
+  margin: 2.6rem 0 0 !important;
+  padding: 1.4rem 1.5rem;
+  border-left: 3px solid var(--color-brand);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  border-radius: 0 10px 10px 0;
+}
+
+@media (max-width: 640px) {
+  .intro-body {
+    padding: 0.5rem 1.1rem 3.5rem;
+  }
+
+  .intro-text {
+    font-size: 1.02rem;
+    line-height: 1.85;
+  }
+
+  .intro-lead {
+    font-size: 1.08rem;
+  }
+
+  .intro-chain {
+    padding: 0.95rem 0.75rem;
+    gap: 0.2rem;
+  }
+
+  .intro-chain li {
+    gap: 0.2rem;
+    font-size: clamp(0.7rem, 3.2vw, 0.95rem);
+  }
+}
+
+/* 회사소개: 같은 소개글을 모내기 논 사진 위에 */
+.intro-about {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(6, 30, 22, 0.86) 0%, rgba(8, 36, 27, 0.76) 45%, rgba(6, 26, 19, 0.92) 100%),
+    url("/media/4b26538e439c859c.webp") center 60% / cover no-repeat,
+    var(--color-forest);
+}
+
+.intro-about .intro-body {
+  padding-top: 4.5rem;
+}
+
+.intro-about .intro-close {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.intro-more {
+  margin: 1.6rem 0 0 !important;
+}
+
+.intro-more .more {
+  color: #6fd3a0;
+}
+
+@media (max-width: 640px) {
+  .intro-about .intro-body {
+    padding-top: 2.8rem;
   }
 }
