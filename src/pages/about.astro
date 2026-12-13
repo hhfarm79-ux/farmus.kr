@@ -7,23 +7,22 @@ import { companyName, contact } from "../lib/site";
 import company from "../data/company.json";
 
 const description = "팜어스 주식회사의 비전, 2025년 상호 변경, 상표등록, 서울 본사와 무주 지사 안내입니다.";
+import Crumbs from "../components/Crumbs.astro";
 ---
 
 <Base title="회사소개" description={description} image={company.certs[5]?.images[0]?.src}>
-  <PageHero
-    en="About"
-    title="농업을 경영하는 회사"
-    lede="팜(FARM, 농장)과 어스(US, 우리)를 겹친 이름입니다. 생산자의 밭과 먹는 사람의 식탁을 한 체계로 봅니다."
-    crumbs={[{ label: "회사소개" }]}
-  />
+  <header class="about-earth">
+    <div class="wrap">
+      <Crumbs items={[{ label: "회사소개" }]} />
+      <p class="eyebrow">About</p>
+      <h1>땅의 가치를,<br />세상의 가치로.</h1>
+      <p class="lede">농부가 지켜 온 땅의 이야기를 찾아 브랜드와 상품, 콘텐츠와 유통으로 세상에 전합니다.</p>
+    </div>
+  </header>
 
-  <section class="intro intro-about" aria-labelledby="about-intro-title">
+  <section class="intro intro-about intro-light" aria-labelledby="about-intro-title">
     <div class="intro-body">
-      <FarmusIntro headingId="about-intro-title">
-        <p class="intro-more">
-          <a class="more" href="/story/organic">ORGANIC STORY 24편에서 이 생각이 어떻게 시작됐는지 읽을 수 있습니다.</a>
-        </p>
-      </FarmusIntro>
+      <FarmusIntro headingId="about-intro-title" />
     </div>
   </section>
 

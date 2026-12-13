@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff3ff"/>
+      <stop offset="0.65" stop-color="#eef9f0"/>
+      <stop offset="1" stop-color="#f6fbf2"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe58a"/>
+      <stop offset="0.55" stop-color="#ffd25e"/>
+      <stop offset="1" stop-color="#ffd25e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="earth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd38f"/>
+      <stop offset="0.5" stop-color="#43ad66"/>
+      <stop offset="1" stop-color="#1f8a4c"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe8c4"/>
+      <stop offset="1" stop-color="#9fdaa9"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4faf3" stop-opacity="0"/>
+      <stop offset="1" stop-color="#f4faf3"/>
+    </linearGradient>
+    <clipPath id="globe"><circle cx="720" cy="1220" r="940"/></clipPath>
+  </defs>
+
+  <rect width="1440" height="440" fill="url(#sky)"/>
+
+  <!-- 해 -->
+  <circle cx="1170" cy="110" r="120" fill="url(#sun)" opacity="0.9"/>
+  <circle cx="1170" cy="110" r="46" fill="#ffd85c"/>
+
+  <!-- 구름 -->
+  <g fill="#ffffff" opacity="0.95">
+    <ellipse cx="250" cy="110" rx="70" ry="22"/>
+    <ellipse cx="290" cy="96" rx="44" ry="26"/>
+    <ellipse cx="220" cy="100" rx="34" ry="20"/>
+    <ellipse cx="930" cy="70" rx="56" ry="17"/>
+    <ellipse cx="960" cy="60" rx="34" ry="20"/>
+  </g>
+
+  <!-- 먼 언덕 -->
+  <path d="M0 330 C 160 250 300 250 430 300 C 520 330 560 330 620 320 L 620 440 L 0 440 Z" fill="url(#hill)"/>
+  <path d="M820 320 C 930 270 1080 250 1220 290 C 1320 318 1390 300 1440 280 L 1440 440 L 820 440 Z" fill="url(#hill)"/>
+
+  <!-- 지구 -->
+  <circle cx="720" cy="1220" r="940" fill="url(#earth)"/>
+  <g clip-path="url(#globe)">
+    <!-- 바다 -->
+    <path d="M220 420 C 300 370 380 360 430 390 C 470 412 440 440 400 460 L 200 470 Z" fill="#5cc3e6" opacity="0.85"/>
+    <path d="M1080 400 C 1140 360 1220 362 1260 400 L 1270 470 L 1060 470 Z" fill="#5cc3e6" opacity="0.85"/>
+    <!-- 밭 이랑 -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M470 380 C 600 340 840 340 970 380" stroke="#2f9a57" stroke-width="7" opacity="0.55"/>
+      <path d="M450 405 C 600 362 840 362 990 405" stroke="#f2d27a" stroke-width="9" opacity="0.75"/>
+      <path d="M430 432 C 600 386 840 386 1010 432" stroke="#2f9a57" stroke-width="7" opacity="0.55"/>
+    </g>
+  </g>
+  <!-- 지구 윤곽 빛 -->
+  <circle cx="720" cy="1220" r="940" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="4"/>
+
+  <!-- 집 -->
+  <g transform="translate(690 232)">
+    <rect x="0" y="22" width="62" height="44" rx="3" fill="#ffffff"/>
+    <path d="M-8 26 L31 -6 L70 26 Z" fill="#e3604a"/>
+    <rect x="23" y="40" width="16" height="26" rx="2" fill="#8a5a3c"/>
+    <rect x="8" y="32" width="10" height="10" rx="1" fill="#9fd7f0"/>
+    <rect x="44" y="32" width="10" height="10" rx="1" fill="#9fd7f0"/>
+  </g>
+
+  <!-- 나무 -->
+  <g>
+    <rect x="575" y="250" width="8" height="40" rx="3" fill="#8a5a3c"/>
+    <circle cx="579" cy="240" r="28" fill="#2e9b57"/>
+    <circle cx="566" cy="232" r="14" fill="#55bd74"/>
+    <rect x="857" y="250" width="8" height="40" rx="3" fill="#8a5a3c"/>
+    <circle cx="861" cy="238" r="30" fill="#2e9b57"/>
+    <circle cx="874" cy="228" r="14" fill="#55bd74"/>
+    <rect x="480" y="300" width="6" height="26" rx="3" fill="#8a5a3c"/>
+    <circle cx="483" cy="294" r="18" fill="#2e9b57"/>
+    <rect x="958" y="300" width="6" height="26" rx="3" fill="#8a5a3c"/>
+    <circle cx="961" cy="294" r="18" fill="#2e9b57"/>
+  </g>
+
+  <!-- 새싹 -->
+  <g fill="#1f8a4c">
+    <g transform="translate(640 285)"><rect x="-1.5" y="0" width="3" height="16"/><path d="M0 4 C -14 -2 -16 -12 -14 -14 C -4 -12 0 -6 0 4 Z"/><path d="M0 4 C 14 -2 16 -12 14 -14 C 4 -12 0 -6 0 4 Z"/></g>
+    <g transform="translate(800 285)"><rect x="-1.5" y="0" width="3" height="16"/><path d="M0 4 C -14 -2 -16 -12 -14 -14 C -4 -12 0 -6 0 4 Z"/><path d="M0 4 C 14 -2 16 -12 14 -14 C 4 -12 0 -6 0 4 Z"/></g>
+    <g transform="translate(530 318) scale(0.8)"><rect x="-1.5" y="0" width="3" height="16"/><path d="M0 4 C -14 -2 -16 -12 -14 -14 C -4 -12 0 -6 0 4 Z"/><path d="M0 4 C 14 -2 16 -12 14 -14 C 4 -12 0 -6 0 4 Z"/></g>
+    <g transform="translate(910 318) scale(0.8)"><rect x="-1.5" y="0" width="3" height="16"/><path d="M0 4 C -14 -2 -16 -12 -14 -14 C -4 -12 0 -6 0 4 Z"/><path d="M0 4 C 14 -2 16 -12 14 -14 C 4 -12 0 -6 0 4 Z"/></g>
+  </g>
+
+  <!-- 바닥을 아래 배경색으로 자연스럽게 -->
+  <rect y="370" width="1440" height="70" fill="url(#fade)"/>
+</svg>

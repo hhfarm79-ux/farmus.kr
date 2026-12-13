@@ -1728,33 +1728,72 @@ details.faq-item summary {
   }
 }
 
-/* 회사소개: 같은 소개글을 모내기 논 사진 위에 */
-.intro-about {
-  position: relative;
+/* 회사소개: 초록 지구 위 농장 일러스트 + 밝은 소개글 */
+.about-earth {
+  /* 일러스트는 아래에 깔고, 위쪽은 같은 하늘색으로 이어서 글과 겹치지 않게 */
   background:
-    linear-gradient(180deg, rgba(6, 30, 22, 0.86) 0%, rgba(8, 36, 27, 0.76) 45%, rgba(6, 26, 19, 0.92) 100%),
-    url("/media/4b26538e439c859c.webp") center 60% / cover no-repeat,
-    var(--color-forest);
+    url("/media/home/farmus-earth.svg") center bottom / max(1440px, 100%) auto no-repeat,
+    #dff3ff;
+  min-height: 700px;
+  padding: 2.4rem 0 0;
 }
 
-.intro-about .intro-body {
-  padding-top: 4.5rem;
+.about-earth h1 {
+  margin-top: 0.2rem;
+  color: var(--color-forest);
 }
 
-.intro-about .intro-close {
-  background: rgba(255, 255, 255, 0.08);
+.about-earth .lede {
+  color: #3d5247;
+  max-width: 34rem;
 }
 
-.intro-more {
-  margin: 1.6rem 0 0 !important;
+.intro-light {
+  background: #f4faf3;
+  color: var(--color-ink);
 }
 
-.intro-more .more {
-  color: #6fd3a0;
+.intro-light .intro-body {
+  padding-top: 1rem;
+}
+
+.intro-light .intro-text {
+  color: #3d4b43;
+}
+
+.intro-light .intro-text strong,
+.intro-light .intro-title,
+.intro-light .intro-lead,
+.intro-light .intro-quote,
+.intro-light .intro-chain li {
+  color: var(--color-forest);
+}
+
+.intro-light .intro-eyebrow,
+.intro-light .intro-bar,
+.intro-light .intro-chain li:not(:last-child)::after {
+  color: var(--color-brand);
+}
+
+.intro-light .intro-lead {
+  border-bottom-color: rgba(8, 53, 40, 0.12);
+}
+
+.intro-light .intro-chain {
+  border-color: rgba(0, 152, 80, 0.35);
+  background: #fff;
+}
+
+.intro-light .intro-close {
+  background: #fff;
+  color: var(--color-forest);
+  box-shadow: 0 1px 2px rgba(8, 53, 40, 0.06);
 }
 
 @media (max-width: 640px) {
-  .intro-about .intro-body {
-    padding-top: 2.8rem;
+  .about-earth {
+    background-size: cover, auto;
+    min-height: 540px;
+    padding-top: 1.6rem;
   }
 }
