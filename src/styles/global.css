@@ -1564,3 +1564,139 @@ details.faq-item summary {
 .notice-top {
   padding: 2.4rem 0 0.4rem;
 }
+
+/* 첫 화면: 팜어스 소개 (손 사진 + 소개글) */
+.intro {
+  background: #0e100f;
+  color: #f4f2ec;
+}
+
+.intro-photo {
+  position: relative;
+}
+
+.intro-photo img {
+  display: block;
+  width: 100%;
+  /* 사진 비율(2400×1696)보다 높아지지 않게 해서 좌우가 잘리지 않도록 */
+  height: min(70.67vw, calc(100svh - var(--header-h)));
+  object-fit: cover;
+  object-position: center 68%;
+}
+
+.intro-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: linear-gradient(to bottom, rgba(14, 16, 15, 0), #0e100f);
+  pointer-events: none;
+}
+
+.intro-body {
+  padding: 1.5rem 1.25rem 5rem;
+}
+
+.intro-text {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: 1.12rem;
+  line-height: 1.95;
+  color: rgba(244, 242, 236, 0.84);
+  word-break: keep-all;
+}
+
+.intro-text p {
+  margin: 0 0 1.5rem;
+}
+
+.intro-text strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+.intro-eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6fd3a0;
+}
+
+.intro-text h1 {
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  letter-spacing: -0.01em;
+  margin: 0 0 1.4rem;
+}
+
+.intro-bar {
+  color: #6fd3a0;
+  font-weight: 400;
+}
+
+.intro-lead {
+  font-size: 1.22rem;
+  color: #fff;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.intro-quote {
+  margin-top: 2.6rem !important;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 750;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.intro-chain {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.2rem;
+  margin: 0 0 0.9rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(111, 211, 160, 0.35);
+  border-radius: 10px;
+}
+
+.intro-chain li {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.intro-chain li:not(:last-child)::after {
+  content: "→";
+  margin: 0 0.2rem 0 0.5rem;
+  color: #6fd3a0;
+  font-weight: 400;
+}
+
+.intro-close {
+  margin: 2.6rem 0 0 !important;
+  padding: 1.4rem 1.5rem;
+  border-left: 3px solid var(--color-brand);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  border-radius: 0 10px 10px 0;
+}
+
+@media (max-width: 640px) {
+  .intro-body {
+    padding: 0.5rem 1.1rem 3.5rem;
+  }
+
+  .intro-text {
+    font-size: 1.02rem;
+    line-height: 1.85;
+  }
+
+  .intro-lead {
+    font-size: 1.08rem;
+  }
+}
