@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
+import FarmusIntro from "../components/FarmusIntro.astro";
 import { steps, contact } from "../lib/site";
 import brands from "../data/brands.json";
 import organic from "../data/organic.json";
@@ -24,37 +25,7 @@ const description = "팜어스 주식회사는 재배 관리부터 가공·품�
       />
     </div>
     <div class="intro-body">
-      <div class="intro-text">
-        <p class="intro-eyebrow">Farmus Inc. · 농업매니지먼트</p>
-        <h1 id="intro-title">FARM + US <span class="intro-bar" aria-hidden="true">│</span> Earth</h1>
-        <p class="intro-lead">
-          팜어스(FARMUS)는 FARM + US │ Earth,<br />
-          즉 <strong>‘우리의 농장’</strong>, <strong>‘지구의 농장’</strong>이라는 의미를 갖고 있습니다.
-        </p>
-
-        <p>
-          <strong>‘세상을 바꾸는 먹거리’</strong>라는 슬로건으로
-          2014년부터 제주에서 서울까지 친환경·자연·유기농 농부들을 만나고,
-          농산물 유통·가공식품 개발·수출·온오프라인 유통 등을 경험하면서
-          현재는 농업매니지먼트 영역으로 확장하고 있습니다.
-        </p>
-
-        <p class="intro-quote" lang="en">‘Discover a Story, Deliver a Value.’</p>
-        <p>
-          농부가 생산한 농산물을 단순히 판매하는 것이 아니라,
-          농업의 가치를 찾아서 브랜드·상품·콘텐츠·유통·투자로 연결하는 회사.
-        </p>
-        <ol class="intro-chain" aria-label="팜어스 사업모델">
-          <li>농업</li><li>브랜드</li><li>상품</li><li>콘텐츠</li><li>유통</li><li>투자</li><li>자산화</li>
-        </ol>
-        <p>이 흐름을 하나의 사업모델로 만드는 것입니다.</p>
-
-        <p class="intro-close">
-          팜어스 주식회사(Farmus Inc.)는 농업인들과 협력하여
-          농산물 재배부터 가공, 브랜딩, 유통까지 전 과정을 통합 관리하는
-          농업매니지먼트 기업입니다.
-        </p>
-      </div>
+      <FarmusIntro as="h1" />
     </div>
   </section>
 
