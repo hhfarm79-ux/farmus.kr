@@ -49,4 +49,9 @@ function current(href: string) {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setOpen(false);
   });
+  // 메뉴 바깥을 누르면 닫힙니다.
+  document.addEventListener("click", (event) => {
+    const target = event.target as Node;
+    if (panel?.classList.contains("open") && !panel.contains(target) && !toggle?.contains(target)) setOpen(false);
+  });
 </script>

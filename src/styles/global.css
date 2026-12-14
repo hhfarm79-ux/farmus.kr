@@ -430,42 +430,12 @@ h1,
   font-size: 0.98rem;
 }
 
-.flow-full {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.step-block {
-  display: grid;
-  grid-template-columns: 180px 1fr 280px;
-  gap: 1.4rem;
-  align-items: center;
-  background: white;
-  border-radius: 20px;
-  padding: 1.2rem;
-}
-
-.step-photos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-}
-
-.step-photos img,
 .card-media img,
 .shot {
   width: 100%;
   height: 100%;
   object-fit: cover;
   background: white;
-}
-
-.step-photos img {
-  aspect-ratio: 1;
-  border-radius: 12px;
-  object-fit: contain;
-  background: var(--color-paper);
-  border: 1px solid var(--color-line);
 }
 
 .cards {
@@ -1432,82 +1402,89 @@ details.faq-item summary {
   font-weight: 650;
 }
 
-/* 머리글 메뉴: PC(901px 이상)는 가로 메뉴, 그보다 좁으면 삼선(≡) 버튼으로 접습니다.
-   노트북에서 화면 배율을 125%로 쓰면 브라우저 폭이 1000px 안팎이 되므로, 901~1080px에서는 메뉴 간격만 줄여 가로 메뉴를 그대로 보여 줍니다. */
-@media (min-width: 901px) and (max-width: 1080px) {
-  .header-bar {
-    gap: 0.5rem;
-  }
-
-  .site-nav {
-    gap: 0;
-  }
-
-  .nav-link {
-    padding: 0.55rem 0.5rem;
-    font-size: 14px;
-    letter-spacing: 0.06em;
-  }
-
-  .header-call {
-    padding: 0 0.9rem;
-    font-size: 14px;
-  }
+/* 머리글 메뉴: PC와 모바일 모두 삼선(≡) 버튼으로 엽니다.
+   모바일은 화면 전체를 덮는 목록, PC(721px 이상)는 오른쪽 위에 내려오는 목록입니다. */
+.nav-toggle {
+  display: inline-flex;
+  order: 3;
+  margin-left: 0;
 }
 
-@media (max-width: 900px) {
-  .nav-toggle {
-    display: inline-flex;
-    order: 3;
-    margin-left: 0;
-  }
+.header-call {
+  order: 2;
+  margin-left: auto;
+}
 
-  .header-call {
-    order: 2;
-    margin-left: auto;
-  }
+.site-nav {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.6rem 1rem 1.1rem;
+  background: #f7f4ee;
+  flex-direction: column;
+  align-items: stretch;
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+}
 
-  .site-nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    margin: 0;
-    padding: 0.6rem 1rem 1.1rem;
-    background: #f7f4ee;
-    flex-direction: column;
-    align-items: stretch;
-    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
-  }
+.site-nav.open {
+  display: flex;
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  overflow: auto;
+}
 
+body.nav-open {
+  overflow: hidden;
+}
+
+.nav-link {
+  color: var(--color-ink);
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  padding: 0.95rem 0.2rem;
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+}
+
+.nav-link[aria-current="page"] {
+  background: transparent;
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+
+@media (min-width: 721px) {
   .site-nav.open {
-    display: flex;
-    position: fixed;
-    top: var(--header-h);
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 50;
-    overflow: auto;
+    left: auto;
+    right: max(1rem, calc((100vw - 1120px) / 2));
+    bottom: auto;
+    width: 320px;
+    max-height: calc(100vh - var(--header-h) - 1rem);
+    border-radius: 0 0 16px 16px;
+    padding: 0.4rem 1.2rem 0.9rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
   }
 
   body.nav-open {
-    overflow: hidden;
+    overflow: auto;
   }
 
   .nav-link {
-    color: var(--color-ink);
-    font-size: 1.2rem;
-    letter-spacing: 0.1em;
-    padding: 0.95rem 0.2rem;
-    border-bottom: 1px solid var(--color-line);
-    border-radius: 0;
+    font-size: 1.05rem;
+    padding: 0.9rem 0.6rem;
   }
 
-  .nav-link[aria-current="page"] {
-    background: transparent;
-    box-shadow: inset 3px 0 0 var(--color-brand);
+  .nav-link:hover {
+    color: var(--color-brand);
+  }
+
+  .nav-link:last-child {
+    border-bottom: 0;
   }
 }
 
@@ -1520,7 +1497,6 @@ details.faq-item summary {
   .sns-board,
   .form-grid,
   .ai-grid,
-  .step-block,
   .split,
   .gallery {
     grid-template-columns: 1fr;
@@ -1548,10 +1524,6 @@ details.faq-item summary {
   .yt-card.landscape .yt {
     height: auto;
     aspect-ratio: 16 / 9;
-  }
-
-  .step-block {
-    grid-template-columns: 1fr;
   }
 
   .mosaic {
