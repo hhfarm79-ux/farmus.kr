@@ -1,28 +1,29 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHero from "../components/PageHero.astro";
 import BrochureViewer from "../components/BrochureViewer.astro";
 import FarmusIntro from "../components/FarmusIntro.astro";
 import { companyName, contact } from "../lib/site";
 import company from "../data/company.json";
 
 const description = "팜어스 주식회사의 비전, 2025년 상호 변경, 상표등록, 서울 본사와 무주 지사 안내입니다.";
-import Crumbs from "../components/Crumbs.astro";
 ---
 
-<Base title="회사소개" description={description} image={company.certs[5]?.images[0]?.src}>
-  <header class="about-earth">
-    <div class="wrap">
-      <Crumbs items={[{ label: "회사소개" }]} />
-      <p class="eyebrow">About</p>
-      <h1>땅의 가치를,<br />세상의 가치로.</h1>
-      <p class="lede">농부가 지켜 온 땅의 이야기를 찾아 브랜드와 상품, 콘텐츠와 유통으로 세상에 전합니다.</p>
+<Base title="회사소개" description={description} image="/media/home/farmus-hands-1400.webp">
+  <!-- 첫 화면: 홈과 같은 손바닥 사진 + 팜어스 소개글 -->
+  <section class="intro" aria-labelledby="intro-title">
+    <div class="intro-photo">
+      <img
+        src="/media/home/farmus-hands-1400.webp"
+        srcset="/media/home/farmus-hands-900.webp 900w, /media/home/farmus-hands-1400.webp 1400w, /media/home/farmus-hands-2400.webp 2400w"
+        sizes="100vw"
+        width="2400"
+        height="1696"
+        alt="흙 묻은 농부의 두 손 위에 Discover a Story. Deliver a Value. 문구와 farmus 로고"
+        fetchpriority="high"
+      />
     </div>
-  </header>
-
-  <section class="intro intro-about intro-light" aria-labelledby="about-intro-title">
     <div class="intro-body">
-      <FarmusIntro headingId="about-intro-title" />
+      <FarmusIntro as="h1" />
     </div>
   </section>
 

@@ -1402,89 +1402,82 @@ details.faq-item summary {
   font-weight: 650;
 }
 
-/* 머리글 메뉴: PC와 모바일 모두 삼선(≡) 버튼으로 엽니다.
-   모바일은 화면 전체를 덮는 목록, PC(721px 이상)는 오른쪽 위에 내려오는 목록입니다. */
-.nav-toggle {
-  display: inline-flex;
-  order: 3;
-  margin-left: 0;
-}
-
-.header-call {
-  order: 2;
-  margin-left: auto;
-}
-
-.site-nav {
-  display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  margin: 0;
-  padding: 0.6rem 1rem 1.1rem;
-  background: #f7f4ee;
-  flex-direction: column;
-  align-items: stretch;
-  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
-}
-
-.site-nav.open {
-  display: flex;
-  position: fixed;
-  top: var(--header-h);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 50;
-  overflow: auto;
-}
-
-body.nav-open {
-  overflow: hidden;
-}
-
-.nav-link {
-  color: var(--color-ink);
-  font-size: 1.2rem;
-  letter-spacing: 0.1em;
-  padding: 0.95rem 0.2rem;
-  border-bottom: 1px solid var(--color-line);
-  border-radius: 0;
-}
-
-.nav-link[aria-current="page"] {
-  background: transparent;
-  box-shadow: inset 3px 0 0 var(--color-brand);
-}
-
-@media (min-width: 721px) {
-  .site-nav.open {
-    left: auto;
-    right: max(1rem, calc((100vw - 1120px) / 2));
-    bottom: auto;
-    width: 320px;
-    max-height: calc(100vh - var(--header-h) - 1rem);
-    border-radius: 0 0 16px 16px;
-    padding: 0.4rem 1.2rem 0.9rem;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+/* 머리글 메뉴: PC(901px 이상)는 가로 메뉴, 그보다 좁으면 삼선(≡) 버튼으로 접습니다.
+   노트북에서 화면 배율을 125%로 쓰면 브라우저 폭이 1000px 안팎이 되므로, 901~1080px에서는 메뉴 간격만 줄여 가로 메뉴를 그대로 보여 줍니다. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .header-bar {
+    gap: 0.5rem;
   }
 
-  body.nav-open {
-    overflow: auto;
+  .site-nav {
+    gap: 0;
   }
 
   .nav-link {
-    font-size: 1.05rem;
-    padding: 0.9rem 0.6rem;
+    padding: 0.55rem 0.5rem;
+    font-size: 14px;
+    letter-spacing: 0.06em;
   }
 
-  .nav-link:hover {
-    color: var(--color-brand);
+  .header-call {
+    padding: 0 0.9rem;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-toggle {
+    display: inline-flex;
+    order: 3;
+    margin-left: 0;
   }
 
-  .nav-link:last-child {
-    border-bottom: 0;
+  .header-call {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .site-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.6rem 1rem 1.1rem;
+    background: #f7f4ee;
+    flex-direction: column;
+    align-items: stretch;
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .site-nav.open {
+    display: flex;
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    overflow: auto;
+  }
+
+  body.nav-open {
+    overflow: hidden;
+  }
+
+  .nav-link {
+    color: var(--color-ink);
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    padding: 0.95rem 0.2rem;
+    border-bottom: 1px solid var(--color-line);
+    border-radius: 0;
+  }
+
+  .nav-link[aria-current="page"] {
+    background: transparent;
+    box-shadow: inset 3px 0 0 var(--color-brand);
   }
 }
 
@@ -1768,72 +1761,3 @@ body.nav-open {
   }
 }
 
-/* 회사소개: 초록 지구 위 농장 일러스트 + 밝은 소개글 */
-.about-earth {
-  /* 일러스트는 아래에 깔고, 위쪽은 같은 하늘색으로 이어서 글과 겹치지 않게 */
-  background:
-    url("/media/home/farmus-earth.svg") center bottom / max(1440px, 100%) auto no-repeat,
-    #dff3ff;
-  min-height: 700px;
-  padding: 2.4rem 0 0;
-}
-
-.about-earth h1 {
-  margin-top: 0.2rem;
-  color: var(--color-forest);
-}
-
-.about-earth .lede {
-  color: #3d5247;
-  max-width: 34rem;
-}
-
-.intro-light {
-  background: #f4faf3;
-  color: var(--color-ink);
-}
-
-.intro-light .intro-body {
-  padding-top: 1rem;
-}
-
-.intro-light .intro-text {
-  color: #3d4b43;
-}
-
-.intro-light .intro-text strong,
-.intro-light .intro-title,
-.intro-light .intro-lead,
-.intro-light .intro-quote,
-.intro-light .intro-chain li {
-  color: var(--color-forest);
-}
-
-.intro-light .intro-eyebrow,
-.intro-light .intro-bar,
-.intro-light .intro-chain li:not(:last-child)::after {
-  color: var(--color-brand);
-}
-
-.intro-light .intro-lead {
-  border-bottom-color: rgba(8, 53, 40, 0.12);
-}
-
-.intro-light .intro-chain {
-  border-color: rgba(0, 152, 80, 0.35);
-  background: #fff;
-}
-
-.intro-light .intro-close {
-  background: #fff;
-  color: var(--color-forest);
-  box-shadow: 0 1px 2px rgba(8, 53, 40, 0.06);
-}
-
-@media (max-width: 640px) {
-  .about-earth {
-    background-size: cover, auto;
-    min-height: 540px;
-    padding-top: 1.6rem;
-  }
-}
