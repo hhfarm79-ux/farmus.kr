@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import FarmusIntro from "../components/FarmusIntro.astro";
-import { steps, contact } from "../lib/site";
+import { contact } from "../lib/site";
 import brands from "../data/brands.json";
 import organic from "../data/organic.json";
 
@@ -26,29 +26,6 @@ const description = "팜어스 주식회사는 재배 관리부터 가공·품�
     </div>
     <div class="intro-body">
       <FarmusIntro as="h1" />
-    </div>
-  </section>
-
-  <section class="section band" id="flow">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">System</p>
-          <h2>생산에서 유통까지</h2>
-          <p class="muted">네 단계를 한 체계로 관리합니다.</p>
-        </div>
-        <a class="more" href="/system">단계별로 보기</a>
-      </div>
-      <ol class="flow">
-        {steps.map((step, index) => (
-          <li>
-            <span class="flow-index">0{index + 1}</span>
-            <span class="step-en">{step.en}</span>
-            <h3>{step.ko}</h3>
-            <p>{step.teaser}</p>
-          </li>
-        ))}
-      </ol>
     </div>
   </section>
 
