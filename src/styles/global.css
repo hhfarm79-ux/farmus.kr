@@ -104,16 +104,59 @@ textarea {
   width: auto;
 }
 
+/* 삼선(≡) 메뉴 버튼. 열리면 X로 바뀝니다. */
 .nav-toggle {
   display: none;
+  align-items: center;
+  justify-content: center;
   margin-left: auto;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
   background: transparent;
   color: white;
-  border-radius: 999px;
-  min-height: 40px;
-  padding: 0 0.9rem;
-  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.nav-toggle-icon {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 18px;
+}
+
+.nav-toggle-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+}
+
+.nav-toggle-icon span:nth-child(1) { top: 0; }
+.nav-toggle-icon span:nth-child(2) { top: 8px; }
+.nav-toggle-icon span:nth-child(3) { top: 16px; }
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon span:nth-child(1) {
+  top: 8px;
+  transform: rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon span:nth-child(3) {
+  top: 8px;
+  transform: rotate(-45deg);
 }
 
 .site-nav {
@@ -1389,7 +1432,30 @@ details.faq-item summary {
   font-weight: 650;
 }
 
-@media (max-width: 1080px) {
+/* 머리글 메뉴: PC(901px 이상)는 가로 메뉴, 그보다 좁으면 삼선(≡) 버튼으로 접습니다.
+   노트북에서 화면 배율을 125%로 쓰면 브라우저 폭이 1000px 안팎이 되므로, 901~1080px에서는 메뉴 간격만 줄여 가로 메뉴를 그대로 보여 줍니다. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .header-bar {
+    gap: 0.5rem;
+  }
+
+  .site-nav {
+    gap: 0;
+  }
+
+  .nav-link {
+    padding: 0.55rem 0.5rem;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+
+  .header-call {
+    padding: 0 0.9rem;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 900px) {
   .nav-toggle {
     display: inline-flex;
     order: 3;
@@ -1443,7 +1509,9 @@ details.faq-item summary {
     background: transparent;
     box-shadow: inset 3px 0 0 var(--color-brand);
   }
+}
 
+@media (max-width: 1080px) {
   .hero-grid,
   .flow,
   .cards,

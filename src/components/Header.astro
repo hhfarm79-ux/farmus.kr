@@ -12,8 +12,8 @@ function current(href: string) {
     <a class="logo" href="/" aria-label="팜어스 홈">
       <img src="/brand/logo-white.png" width="126" height="42" alt="farmus" />
     </a>
-    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel">
-      메뉴
+    <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="메뉴 열기">
+      <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
     <nav id="nav-panel" class="site-nav" aria-label="주요">
       {
@@ -40,6 +40,7 @@ function current(href: string) {
   function setOpen(open: boolean) {
     panel?.classList.toggle("open", open);
     toggle?.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle?.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
     document.body.classList.toggle("nav-open", open);
   }
 
