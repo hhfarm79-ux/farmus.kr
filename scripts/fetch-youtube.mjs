@@ -10,7 +10,7 @@ import { fetchLatestVideos } from "../server/youtube.mjs";
 const file = path.resolve(import.meta.dirname, "../src/data/youtube.json");
 
 try {
-  const videos = await fetchLatestVideos();
+  const { videos } = await fetchLatestVideos(process.env);
   await writeFile(file, JSON.stringify(videos, null, 2) + "\n");
   console.log(`youtube: ${videos.length} videos`);
 } catch (error) {
