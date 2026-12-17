@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "astro dev --host 0.0.0.0 --port 43123",
     "youtube": "node scripts/fetch-youtube.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:youtube": "node scripts/check-youtube-shorts.mjs",
     "build": "node scripts/fetch-youtube.mjs && astro build && node scripts/copy-content-css.mjs && node scripts/mark-editable.mjs",
     "db:apply": "wrangler d1 migrations apply farmus --local",
     "pages": "npm run build && wrangler dev --local --ip 127.0.0.1 --port 43124",
