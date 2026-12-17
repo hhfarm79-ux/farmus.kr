@@ -30,6 +30,44 @@ const unescape = (s) =>
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&");
 
+/*
+ * ---------- 쇼츠(세로) / 가로 영상 구분 ----------
+ *
+ * 2026-12 재발 정리: 예전에는 Data API 경로에서 "youtube.com/shorts/<id> 를 HEAD로 열어 보고 넘어가면(3xx) 가로"로
+ * 판단했습니다. 그런데 Cloudflare 같은 데이터센터에서 열면 유튜브가 동의·로봇 확인 페이지로 넘겨 버려서(3xx)
+ * 모든 쇼츠가 가로(short:false)로 저장됐고, 화면에 쇼츠가 16:9 넓은 칸 + 흐린 양옆으로 나왔습니다.
+ *
+ * 지금은 유튜브가 직접 알려 주는 값만 믿습니다.
+ *  1. Data API 의 플레이어 크기(embedWidth/embedHeight): 세로가 더 길면 쇼츠, 가로가 더 길면 가로 영상.
+ *  2. Data API 의 길이: 3분이 넘으면 쇼츠가 될 수 없으므로 가로 영상.
+ *  3. RSS 피드의 링크: /shorts/ 면 쇼츠, watch?v= 면 가로 영상.
+ *  4. 아무것도 모르면 쇼츠(이 채널은 대부분 쇼츠)로 둡니다. 모르는 영상을 넓은 칸으로 만들지 않습니다.
+ * 그리고 마지막 안전장치(guardShorts): 목록 전체가 가로로 나오면 구분이 고장 난 것으로 보고,
+ * 플레이어 크기·길이로 확인된 것만 가로로 남기고 나머지는 쇼츠로 되돌립니다.
+ */
+const SHORTS_MAX_SECONDS = 180;
+
+/** 영상 하나의 신호들로 쇼츠 여부와 근거를 정합니다. 순수 함수(테스트용). */
+export function classify({ width, height, duration, link } = {}) {
+  if (width > 0 && height > 0 && width !== height) return { short: height > width, by: "size" };
+  if (duration > SHORTS_MAX_SECONDS) return { short: false, by: "length" };
+  if (link?.includes("/shorts/")) return { short: true, by: "rss" };
+  if (link?.includes("watch?v=")) return { short: false, by: "rss" };
+  return { short: true, by: "default" };
+}
+
+/**
+ * 안전장치: 영상이 5개 이상인데 전부 가로로 나왔다면 구분이 고장 난 것입니다(이 채널은 대부분 쇼츠).
+ * 플레이어 크기·길이로 확인된 가로 영상만 남기고 나머지는 쇼츠로 되돌립니다.
+ * 돌려주는 값: { videos, warning }
+ */
+export function guardShorts(videos, by = new Map()) {
+  if (videos.length < 5 || videos.some((v) => v.short !== false)) return { videos, warning: "" };
+  const fixed = videos.map((v) => (["size", "length"].includes(by.get(v.id)) ? v : { ...v, short: true }));
+  const reset = fixed.filter((v) => v.short).length;
+  return { videos: fixed, warning: reset ? `all ${videos.length} videos were wide; reset ${reset} to short` : "" };
+}
+
 export function parseFeed(xml) {
   const videos = [];
   for (const entry of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
@@ -40,7 +78,8 @@ export function parseFeed(xml) {
     // 피드의 링크가 /shorts/ 이면 세로(9:16) 쇼츠, watch?v= 이면 가로(16:9) 일반 영상입니다.
     const link = block.match(/<link rel="alternate" href="([^"]+)"/)?.[1] || "";
     if (!id || !title) continue;
-    videos.push({ id, title: unescape(title), published, short: !link || link.includes("/shorts/") });
+    const { short, by } = classify({ link });
+    videos.push({ id, title: unescape(title), published, short, by });
   }
   return videos.slice(0, MAX_VIDEOS);
 }
@@ -80,18 +119,6 @@ function seconds(duration = "") {
   return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
 }
 
-/** 쇼츠 주소가 그대로 열리면(200) 쇼츠, 일반 영상 주소로 넘기면(303) 가로 영상입니다. */
-async function isShortUrl(id) {
-  try {
-    const res = await fetchWithTimeout(`https://www.youtube.com/shorts/${id}`, { method: "HEAD", redirect: "manual", headers: { "user-agent": BROWSER_UA } }, 4000);
-    if (res.status === 200) return true;
-    if (res.status >= 300 && res.status < 400) return false;
-  } catch {
-    /* 확인 못 하면 길이로 판단 */
-  }
-  return null;
-}
-
 async function fromDataApi(key) {
   const api = "https://www.googleapis.com/youtube/v3";
   const list = await fetchWithTimeout(`${api}/playlistItems?part=snippet&maxResults=${MAX_VIDEOS}&playlistId=${UPLOADS_PLAYLIST}&key=${encodeURIComponent(key)}`);
@@ -99,19 +126,26 @@ async function fromDataApi(key) {
   const items = (await list.json()).items || [];
   const ids = items.map((it) => it.snippet?.resourceId?.videoId).filter(Boolean);
   if (!ids.length) throw new Error("api empty");
-  const detail = await fetchWithTimeout(`${api}/videos?part=contentDetails,snippet&id=${ids.join(",")}&key=${encodeURIComponent(key)}`);
+  // player + maxWidth 를 주면 embedWidth/embedHeight 가 영상의 실제 가로세로 비율로 옵니다.
+  const [detail, rss] = await Promise.all([
+    fetchWithTimeout(`${api}/videos?part=contentDetails,snippet,player&maxWidth=400&id=${ids.join(",")}&key=${encodeURIComponent(key)}`),
+    fromRss(FEED_URL).catch(() => []),
+  ]);
   const info = new Map(detail.ok ? ((await detail.json()).items || []).map((v) => [v.id, v]) : []);
-  const videos = await Promise.all(
-    items.map(async (it) => {
-      const id = it.snippet?.resourceId?.videoId;
-      const v = info.get(id);
-      if (!id || it.snippet?.title === "Private video" || it.snippet?.title === "Deleted video") return null;
-      const length = seconds(v?.contentDetails?.duration);
-      const short = (await isShortUrl(id)) ?? (length > 0 && length <= 180);
-      const published = (v?.snippet?.publishedAt || it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || "").slice(0, 10);
-      return { id, title: v?.snippet?.title || it.snippet.title, published, short };
-    }),
-  );
+  const links = new Map(rss.map((v) => [v.id, v.short ? `/shorts/${v.id}` : `watch?v=${v.id}`]));
+  const videos = items.map((it) => {
+    const id = it.snippet?.resourceId?.videoId;
+    const v = info.get(id);
+    if (!id || it.snippet?.title === "Private video" || it.snippet?.title === "Deleted video") return null;
+    const { short, by } = classify({
+      width: Number(v?.player?.embedWidth) || 0,
+      height: Number(v?.player?.embedHeight) || 0,
+      duration: seconds(v?.contentDetails?.duration),
+      link: links.get(id),
+    });
+    const published = (v?.snippet?.publishedAt || it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || "").slice(0, 10);
+    return { id, title: v?.snippet?.title || it.snippet.title, published, short, by };
+  });
   return videos.filter(Boolean).sort((a, b) => b.published.localeCompare(a.published));
 }
 
@@ -123,8 +157,12 @@ export async function fetchLatestVideos(env = {}) {
   FEED_URLS.forEach((url, i) => sources.push([i ? "rss-playlist" : "rss", () => fromRss(url)]));
   for (const [name, load] of sources) {
     try {
-      const videos = await load();
-      if (videos.length) return { videos, source: name };
+      const loaded = await load();
+      if (!loaded.length) continue;
+      const by = new Map(loaded.map((v) => [v.id, v.by]));
+      const { videos, warning } = guardShorts(loaded.map(({ by: _, ...v }) => v), by);
+      if (warning) console.error("youtube shorts guard:", warning);
+      return { videos, source: name, warning };
     } catch (error) {
       errors.push(`${name}: ${error?.message || error}`);
     }
@@ -159,7 +197,7 @@ export async function readStored(db) {
 export async function refreshVideos(env = {}) {
   const db = env.DB;
   try {
-    const { videos, source } = await fetchLatestVideos(env);
+    const { videos, source, warning } = await fetchLatestVideos(env);
     if (db) {
       await ensureTable(db);
       await db
@@ -167,7 +205,7 @@ export async function refreshVideos(env = {}) {
         .bind(JSON.stringify(videos), source, Date.now())
         .run();
     }
-    return { videos, source, fetchedAt: Date.now() };
+    return { videos, source, warning, fetchedAt: Date.now() };
   } catch (error) {
     const message = String(error?.message || error).slice(0, 500);
     console.error("youtube refresh failed:", message);
@@ -194,6 +232,9 @@ function respond(data) {
     "x-youtube-source": data.source || "",
     "x-youtube-updated": data.fetchedAt ? new Date(data.fetchedAt).toISOString() : "",
   };
+  const shorts = data.videos.filter((v) => v.short !== false).length;
+  headers["x-youtube-shorts"] = `${shorts}/${data.videos.length}`;
+  if (data.warning) headers["x-youtube-warning"] = data.warning.slice(0, 300);
   if (data.error) headers["x-youtube-error"] = data.error.replace(/[^\x20-\x7e]/g, "?").slice(0, 300);
   return new Response(JSON.stringify(data.videos), { headers });
 }
@@ -217,6 +258,9 @@ export async function handleYouTube(request, env = {}, ctx) {
       });
     }
   }
+  // 예전에 잘못 저장된 목록(전부 가로)도 바로 바로잡아서 내보냅니다.
+  const guarded = guardShorts(data.videos);
+  if (guarded.warning) data = { ...data, videos: guarded.videos, warning: data.warning || guarded.warning };
   const res = respond(data);
   if (cache) ctx?.waitUntil?.(cache.put(key, res.clone()));
   return res;

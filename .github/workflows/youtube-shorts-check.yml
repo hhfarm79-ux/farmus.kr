@@ -1,0 +1,36 @@
+name: YouTube shorts check
+
+# 유튜브 쇼츠가 사이트에서 넓은(가로) 칸으로 깨져 나오지 않는지 지키는 점검입니다.
+# - 코드가 바뀔 때: 쇼츠/가로 구분 테스트(npm test)
+# - 6시간마다: 실제 사이트 /api/youtube 를 유튜브 RSS와 비교 (틀리면 실패 → GitHub이 메일로 알림)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  live:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-youtube-shorts.mjs
