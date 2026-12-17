@@ -1,5 +1,7 @@
 // 이야기 > 전체: 관리자 글(D1)을 붙이고, 게시판 설정(메뉴 순서·고정 글)을 적용합니다.
 // 화면 편집(/edit/story)에서 관리자로 로그인해 있으면 "게시판 설정" 버튼으로 순서를 바꾸고 글을 고정합니다.
+import { loadLatest } from "../lib/youtube";
+
 const root = document.querySelector("#story-rows");
 const SHOW = Number(root?.dataset.show || 5);
 let settings = { order: [], pins: {} };
@@ -66,7 +68,7 @@ let latestVideos = null;
 async function loadYouTube(row) {
   if (row.dataset.liveYoutube === undefined) return;
   try {
-    latestVideos ??= fetch("/api/youtube").then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    latestVideos ??= loadLatest();
     const videos = await latestVideos;
     if (!Array.isArray(videos) || !videos.length) return;
     const match = row.dataset.liveYoutube ? new RegExp(row.dataset.liveYoutube) : null;

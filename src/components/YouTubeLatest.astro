@@ -1,7 +1,7 @@
 ---
 import YouTube from "./YouTube.astro";
 import youtube from "../data/youtube.json";
-import { fillRows, isWide } from "../lib/youtube";
+import { fillRows, fixShorts, isWide } from "../lib/youtube";
 
 interface Props {
   /** 몇 줄로 보일지 (한 줄 = 쇼츠 5칸) */
@@ -16,7 +16,8 @@ const { rows = 1, match = "", emptyText = "" } = Astro.props;
 // 빌드 때 받아 둔 목록으로 먼저 그리고, 페이지가 열리면 /api/youtube 로 최신 목록을 다시 받아
 // 새 영상(쇼츠 포함)이 있으면 그 자리에서 바꿉니다. 그래서 사이트를 다시 올리지 않아도 됩니다.
 const slots = 5;
-const source = match ? youtube.filter((video) => new RegExp(match).test(video.title)) : youtube;
+const all = fixShorts(youtube);
+const source = match ? all.filter((video) => new RegExp(match).test(video.title)) : all;
 const picked = fillRows(source, slots, rows);
 ---
 
@@ -26,7 +27,7 @@ const picked = fillRows(source, slots, rows);
 {emptyText && <p class="muted" data-yt-empty hidden={picked.length > 0}>{emptyText}</p>}
 
 <script>
-  import { fillRows, isWide, type LatestVideo } from "../lib/youtube";
+  import { cardKey, fillRows, isWide, loadLatest, type LatestVideo } from "../lib/youtube";
 
   function card(video: LatestVideo) {
     const wide = isWide(video);
@@ -65,17 +66,19 @@ const picked = fillRows(source, slots, rows);
 
   const grids = document.querySelectorAll<HTMLElement>("[data-yt-live]");
   if (grids.length) {
-    fetch("/api/youtube")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((videos: LatestVideo[] | null) => {
-        if (!Array.isArray(videos) || videos.length === 0) return;
+    loadLatest()
+      .then((videos) => {
+        if (!videos) return;
         grids.forEach((grid) => {
           const match = grid.dataset.ytMatch ? new RegExp(grid.dataset.ytMatch) : null;
           const source = match ? videos.filter((v) => match.test(v.title)) : videos;
           if (!source.length) return;
           const picked = fillRows(source, Number(grid.dataset.ytLive) || 5, Number(grid.dataset.ytRows) || 1);
-          const now = [...grid.querySelectorAll<HTMLElement>("[data-yt]")].map((b) => b.dataset.yt).join(",");
-          if (picked.map((v) => v.id).join(",") === now) return;
+          // 영상이 같아도 쇼츠/가로 표시가 다르면 다시 그립니다.
+          const now = [...grid.querySelectorAll<HTMLElement>(".yt-card")]
+            .map((card) => `${card.querySelector<HTMLElement>("[data-yt]")?.dataset.yt}:${card.classList.contains("landscape") ? "w" : "s"}`)
+            .join(",");
+          if (cardKey(picked) === now) return;
           if (grid.querySelector(".yt.playing")) return; // 재생 중이면 건드리지 않습니다.
           grid.replaceChildren(...picked.map(card));
           const empty = grid.nextElementSibling as HTMLElement | null;
