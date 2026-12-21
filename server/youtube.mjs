@@ -19,6 +19,7 @@ const FEED_URLS = [FEED_URL, `https://www.youtube.com/feeds/videos.xml?playlist_
 const MAX_VIDEOS = 15;
 const EDGE_CACHE_SECONDS = 5 * 60;
 const STALE_MS = 20 * 60 * 1000;
+const CACHE_VERSION = "2";
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 
@@ -228,7 +229,9 @@ function respond(data) {
   const ttl = data.error ? 60 : EDGE_CACHE_SECONDS;
   const headers = {
     "content-type": "application/json; charset=utf-8",
-    "cache-control": `public, max-age=${ttl}`,
+    // 브라우저(특히 휴대폰)는 매번 새로 확인하고(max-age=0), 보관은 Cloudflare 가장자리에서만(s-maxage) 합니다.
+    // 예전엔 휴대폰 브라우저가 옛 목록을 몇 분씩 들고 있어서 PC와 화면이 달랐습니다.
+    "cache-control": `public, max-age=0, must-revalidate, s-maxage=${ttl}`,
     "x-youtube-source": data.source || "",
     "x-youtube-updated": data.fetchedAt ? new Date(data.fetchedAt).toISOString() : "",
   };
@@ -242,7 +245,8 @@ function respond(data) {
 /** GET /api/youtube : 최근 영상 목록(JSON 배열). */
 export async function handleYouTube(request, env = {}, ctx) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const key = new Request(new URL("/api/youtube", request.url).toString());
+  // 판정 방식이 바뀌면 CACHE_VERSION 을 올려서, 가장자리에 남은 옛 목록을 바로 버립니다.
+  const key = new Request(new URL(`/api/youtube?cache=${CACHE_VERSION}`, request.url).toString());
   const hit = await cache?.match(key);
   if (hit) return hit;
 

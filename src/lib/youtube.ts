@@ -39,3 +39,27 @@ export function fillRows(videos: LatestVideo[], slots: number, rows: number) {
   }
   return picked;
 }
+
+/**
+ * 마지막 안전장치(화면 쪽): 영상이 5개 이상인데 전부 가로로 오면 구분이 고장 난 목록입니다.
+ * 이 채널은 대부분 쇼츠이므로 쇼츠로 보여 줍니다. (서버의 guardShorts 와 같은 규칙)
+ */
+export function fixShorts(videos: LatestVideo[]) {
+  if (videos.length < 5 || videos.some((v) => v.short !== false)) return videos;
+  return videos.map((v) => ({ ...v, short: true }));
+}
+
+/** 최신 영상 목록. 휴대폰 브라우저에 남은 옛 목록을 쓰지 않도록 매번 서버에 확인합니다. */
+export async function loadLatest(): Promise<LatestVideo[] | null> {
+  try {
+    const res = await fetch("/api/youtube", { cache: "no-cache" });
+    if (!res.ok) return null;
+    const videos = await res.json();
+    return Array.isArray(videos) && videos.length ? fixShorts(videos) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 화면에 그려진 카드와 새 목록이 같은지 (영상 순서와 쇼츠/가로 모두) */
+export const cardKey = (videos: LatestVideo[]) => videos.map((v) => `${v.id}:${isWide(v) ? "w" : "s"}`).join(",");

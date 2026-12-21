@@ -4,7 +4,7 @@
 import organic from "../data/organic.json";
 import videos from "../data/videos.json";
 import youtube from "../data/youtube.json";
-import type { LatestVideo } from "./youtube";
+import { fixShorts, type LatestVideo } from "./youtube";
 
 export type Ratio = "wide" | "tall" | "square";
 
@@ -56,7 +56,7 @@ const ytItem = (v: LatestVideo): StoryItem => ({
 export const YEOSU_RE = /청년여수/;
 
 export function storyRows(): StoryRow[] {
-  const latest = youtube as LatestVideo[];
+  const latest = fixShorts(youtube as LatestVideo[]);
   return [
     {
       key: "tv",
