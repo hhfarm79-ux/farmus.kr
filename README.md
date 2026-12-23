@@ -252,7 +252,7 @@ npx wrangler d1 migrations apply farmus --remote
 
 홈의 「유튜브 최근 영상」, 이야기의 FARMUS TV, 청년여수영농조합법인 줄은 모두 `/api/youtube` 목록을 씁니다.
 
-- Worker 예약 작업이 **15분마다** 유튜브에서 새 목록을 받아 D1(`youtube_cache`)에 저장합니다 (`wrangler.toml` 의 `[triggers]`).
+- Worker 예약 작업이 **1분마다**(API 키가 없으면 10분마다) 유튜브에서 새 목록을 받아 D1(`youtube_cache`)에 저장합니다 (`wrangler.toml` 의 `[triggers]`).
 - 받는 순서: YouTube Data API(`YOUTUBE_API_KEY` 가 있을 때) → RSS(채널) → RSS(업로드 재생목록). 유튜브 RSS는 Cloudflare 같은 서버에서 읽으면 가끔 404/500을 돌려주므로, 한 곳이 막혀도 다음 경로로 넘어가고, 다 막히면 **마지막으로 성공한 목록**을 그대로 보여 줍니다.
 - 상태 확인: 브라우저 개발자 도구에서 `/api/youtube` 응답 머리글 `x-youtube-updated`(마지막 성공 시각), `x-youtube-source`(받은 경로), `x-youtube-error`(최근 실패 이유)를 봅니다.
 
@@ -261,4 +261,4 @@ npx wrangler d1 migrations apply farmus --remote
 1. [Google Cloud 콘솔](https://console.cloud.google.com/) → 프로젝트 만들기 → **API 및 서비스 → 라이브러리**에서 **YouTube Data API v3** 사용 설정.
 2. **사용자 인증 정보 → API 키 만들기**. 키 제한에서 API를 YouTube Data API v3 로만 제한합니다.
 3. Cloudflare 대시보드 → Workers & Pages → `farmus-kr` → **설정 → 변수 및 비밀**에 `YOUTUBE_API_KEY` 를 **비밀(Secret)** 로 추가합니다.
-4. 하루 무료 할당량(10,000)에 15분마다 약 2씩 쓰므로 충분합니다. 키는 저장소에 절대 넣지 않습니다.
+4. 하루 무료 할당량(10,000)에 1분마다 2씩, 하루 약 2,900을 쓰므로 충분합니다. 키는 저장소에 절대 넣지 않습니다.
