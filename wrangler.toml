@@ -11,9 +11,9 @@ not_found_handling = "404-page"
 # 사진·스크립트 같은 큰 정적 파일은 Worker를 거치지 않습니다.
 run_worker_first = ["/*", "!/_astro/*", "!/media/*", "!/edit-kit/*"]
 
-# 예약 작업: 15분마다 유튜브 최근 영상을 새로 받아 D1(youtube_cache)에 저장합니다 (worker/index.js scheduled).
+# 예약 작업: 1분마다 유튜브 최근 영상을 새로 받아 D1(youtube_cache)에 저장합니다 (worker/index.js scheduled).
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["* * * * *"]
 
 [[d1_databases]]
 binding = "DB"

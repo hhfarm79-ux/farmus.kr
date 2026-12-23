@@ -6,10 +6,11 @@
  * 되돌아가서 새 영상이 멈춘 것처럼 보였습니다.
  *
  * 지금은 이렇게 동작합니다.
- * 1. Worker 예약 작업(wrangler.toml [triggers])이 15분마다 영상을 새로 받아 D1(youtube_cache)에 저장합니다.
+ * 1. Worker 예약 작업(wrangler.toml [triggers])이 1분마다 영상을 새로 받아 D1(youtube_cache)에 저장합니다.
+ *    (API 키가 없어 RSS만 쓸 때는 유튜브를 몰아치지 않도록 10분에 한 번만 받습니다. shouldRefresh 참고)
  * 2. 받는 순서: YouTube Data API(YOUTUBE_API_KEY 비밀이 있으면) → RSS(채널) → RSS(업로드 재생목록). 한 곳이 막혀도 다음으로 넘어갑니다.
  * 3. /api/youtube 는 D1에 저장된 "마지막으로 성공한 목록"을 돌려줍니다. 유튜브가 잠깐 막혀도 화면은 최신 목록을 유지합니다.
- * 4. 저장된 목록이 오래됐으면(20분 이상) 방문 때도 한 번 더 새로 받습니다.
+ * 4. 저장된 목록이 오래됐으면(3분 이상, 예약 작업이 멈춘 경우) 방문 때도 한 번 더 새로 받습니다.
  * 5. 응답 머리글 x-youtube-updated / x-youtube-source / x-youtube-error 로 언제·어디서 받았는지 확인할 수 있습니다.
  */
 export const CHANNEL_ID = "UCR1hyY0qsjYuBlv8gH3cf6w";
@@ -17,8 +18,12 @@ const UPLOADS_PLAYLIST = `UU${CHANNEL_ID.slice(2)}`;
 export const FEED_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
 const FEED_URLS = [FEED_URL, `https://www.youtube.com/feeds/videos.xml?playlist_id=${UPLOADS_PLAYLIST}`];
 const MAX_VIDEOS = 15;
-const EDGE_CACHE_SECONDS = 5 * 60;
-const STALE_MS = 20 * 60 * 1000;
+// 2026-12-23: 새 영상이 다른 사이트보다 늦게 붙던 문제. 예전엔 15분 예약 + 가장자리 5분 보관이라 최대 20분 늦었습니다.
+// 지금은 1분 예약 + 가장자리 1분 보관이라 새 영상은 보통 2분 안에 화면에 붙습니다.
+// Data API 할당량: 1번에 2(목록 1 + 상세 1) × 하루 1,440번 = 2,880 / 무료 10,000.
+const EDGE_CACHE_SECONDS = 60;
+const STALE_MS = 3 * 60 * 1000;
+const RSS_ONLY_INTERVAL_MS = 10 * 60 * 1000;
 const CACHE_VERSION = "2";
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -189,6 +194,13 @@ export async function readStored(db) {
   } catch {
     return null;
   }
+}
+
+/** 예약 작업이 이번에 새로 받을지. API 키가 있으면 매번, RSS만 쓰면 10분에 한 번. */
+export async function shouldRefresh(env = {}, now = Date.now()) {
+  if (env.YOUTUBE_API_KEY) return true;
+  const stored = await readStored(env.DB);
+  return !stored || now - Math.max(stored.fetchedAt || 0, stored.errorAt || 0) >= RSS_ONLY_INTERVAL_MS - 30 * 1000;
 }
 
 /**
