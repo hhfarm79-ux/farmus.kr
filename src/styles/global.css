@@ -1611,16 +1611,33 @@ details.faq-item summary {
 }
 
 .intro-photo {
+  /* 사진 비율(2400×1696)보다 높아지지 않고, 화면 한 장을 넘지도 않는 높이 */
+  --photo-h: min(70.67vw, calc(100svh - var(--header-h)));
+  /* 손가락 끝부터 손목까지 다 들어오는 폭. 화면이 더 넓으면 남는 양옆은 흐린 배경으로 채운다 */
+  --photo-w: min(100vw, calc(var(--photo-h) * 1.667));
+  --photo-fade: min(calc((100vw - var(--photo-w)) / 2), calc(var(--photo-w) * 0.08));
   position: relative;
+  overflow: hidden;
+}
+
+.intro-photo::before {
+  content: "";
+  position: absolute;
+  inset: -180px;
+  background: url("/media/home/farmus-hands-900.webp") center / cover;
+  filter: blur(90px) brightness(0.4);
 }
 
 .intro-photo img {
+  position: relative;
   display: block;
-  width: 100%;
-  /* 사진 비율(2400×1696)보다 높아지지 않게 해서 좌우가 잘리지 않도록 */
-  height: min(70.67vw, calc(100svh - var(--header-h)));
+  width: min(100%, var(--photo-w));
+  height: var(--photo-h);
+  margin: 0 auto;
   object-fit: cover;
-  object-position: center 68%;
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--photo-fade), #000 calc(100% - var(--photo-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--photo-fade), #000 calc(100% - var(--photo-fade)), transparent);
 }
 
 .intro-photo::after {
