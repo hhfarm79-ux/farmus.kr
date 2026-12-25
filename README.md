@@ -141,6 +141,13 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions** 에 넣�
    - **[📝 게시판]**: 이야기·공지·브랜드 게시판 글은 `/admin` 에서 씁니다.
 7. 머리말·꼬리말(회사 주소, 메뉴 아래 글 등)을 고치거나 꾸미면 모든 페이지에 똑같이 바뀝니다. 새로 넣은 칸은 그 페이지에만 생깁니다.
 
+### 📊 방문 통계 (/edit/stats)
+
+편집 화면 도구 막대의 **[📊 방문 통계]** 또는 https://www.farmus.kr/edit/stats 에서 봅니다. 오늘·어제 방문자, 기간별(7일·30일·90일·1년) 방문자와 조회수, 많이 본 페이지, 들어온 경로, 기기, 최근 방문 50건이 나옵니다.
+
+- 방문자는 하루에 한 사람을 1명으로 셉니다. 검색 로봇, 관리자로 로그인한 브라우저, 미리보기 주소(`*.workers.dev`)는 세지 않습니다.
+- 쿠키를 쓰지 않고 IP 주소도 저장하지 않습니다. 기록은 D1 `visits` 표(`migrations/0006_visits.sql`, 없으면 첫 방문 때 자동으로 만듦)에 400일 동안 둡니다. 코드는 `server/visits.mjs`, 화면은 `public/edit-kit/stats.js`.
+
 ### 개발자용
 - 빌드 마지막에 `scripts/mark-editable.mjs` 가 `dist/` 의 글 칸(h1–h6, p, li, td 등)과 사진에 `data-e` 열쇠를 붙입니다. 열쇠는 원래 글로 만들기 때문에, 코드에서 그 글을 바꾸면 화면 편집으로 고친 내용은 더 이상 붙지 않고 코드의 글이 나옵니다.
 - 고친 내용은 D1 `page_edits` 표(`migrations/0003_page_edits.sql`)에 저장되고, `worker/index.js` 가 페이지를 보낼 때 HTMLRewriter로 덮어씁니다. 표가 아직 없으면 원래 페이지를 그대로 보냅니다.

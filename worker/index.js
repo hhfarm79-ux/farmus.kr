@@ -7,6 +7,7 @@ import { handleYouTube, refreshVideos, shouldRefresh } from "../server/youtube.m
 import { renderPostPage } from "../server/post-page.mjs";
 import { readSession } from "../server/auth.mjs";
 import { applyEdits, editLoginPage, loadEdits, pagePath } from "../server/page-edits.mjs";
+import { pruneVisits, statsPage } from "../server/visits.mjs";
 
 const NO_EDIT = /^\/(?:admin|edit-kit|_astro|media)(?:\/|$)/;
 
@@ -23,6 +24,7 @@ async function editPage(request, env, path) {
   const url = new URL(request.url);
   const target = path.slice("/edit".length) || "/";
   if (!(await isAdmin(request, env))) return editLoginPage(path + url.search);
+  if (/^\/stats\/?$/.test(target)) return statsPage(); // 방문 통계
   if (/^\/story\/(p|n)\//.test(target) || NO_EDIT.test(target)) {
     return Response.redirect(new URL("/admin", url), 302); // 게시판 글은 /admin 에서 고칩니다.
   }
@@ -79,5 +81,10 @@ export default {
         if (await shouldRefresh(env)) await refreshVideos(env);
       })().catch((error) => console.error("youtube cron:", error?.message || error)),
     );
+    // 하루 한 번(한국 시간 새벽 4시) 오래된 방문 기록을 지웁니다.
+    const at = new Date(controller.scheduledTime);
+    if (env.DB && at.getUTCHours() === 19 && at.getUTCMinutes() === 0) {
+      ctx.waitUntil(pruneVisits(env.DB).catch((error) => console.error("visits prune:", error?.message || error)));
+    }
   },
 };

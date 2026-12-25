@@ -1,4 +1,5 @@
 import { renderMarkdown } from "./posts.mjs";
+import { VISIT_SCRIPT } from "./visits.mjs";
 
 const NAV = [
   ["/about", "ABOUT"],
@@ -76,6 +77,7 @@ export async function renderPostPage(context, board) {
       });
     })();
   </script>
+  <script>${VISIT_SCRIPT}</script>
 </body>
 </html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
