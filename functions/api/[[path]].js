@@ -1,6 +1,7 @@
 import { clearCookie, clientIp, passwordMatches, readSession, sameOriginWrite, sessionCookie, signSession } from "../../server/auth.mjs";
 import { excerptOf, isBoard, json, slugify, uniqueSlug } from "../../server/posts.mjs";
 import { saveEdits } from "../../server/page-edits.mjs";
+import { recordVisit, visitStats } from "../../server/visits.mjs";
 
 // 게시판 설정(이야기 > 전체의 메뉴 순서와 고정 글)
 const SETTING_KEYS = new Set(["story"]);
@@ -118,6 +119,10 @@ export async function onRequest(context) {
   const admin = await session(request, env);
   const secret = env.SESSION_SECRET;
 
+  if (parts[0] === "visit" && request.method === "POST") {
+    return recordVisit(request, env, { admin: Boolean(admin), ip: clientIp(request) });
+  }
+
   if (parts[0] === "admin" && parts[1] === "login" && request.method === "POST") {
     if (!secret || (!(env.ADMIN_PASSWORD_HASH || "").startsWith("pbkdf2:") && !env.ADMIN_PASSWORD)) {
       return json({ ok: false, error: "unconfigured" }, 500);
@@ -232,6 +237,10 @@ export async function onRequest(context) {
       "INSERT INTO board_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
     ).bind(body.key, JSON.stringify(value), new Date().toISOString()).run();
     return json({ ok: true, value });
+  }
+
+  if (parts[0] === "admin" && parts[1] === "stats" && request.method === "GET") {
+    return visitStats(db, new URL(request.url).searchParams.get("days"));
   }
 
   if (parts[0] === "admin" && parts[1] === "edits" && request.method === "POST") {

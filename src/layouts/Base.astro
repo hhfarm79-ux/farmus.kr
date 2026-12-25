@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { companyName, contact } from "../lib/site";
+import { VISIT_SCRIPT } from "../../server/visits.mjs";
 
 interface Props {
   title: string;
@@ -15,6 +16,8 @@ const { title, description, image = "/brand/logo-green.png", noindex = false } =
 const fullTitle = title === "홈" ? "팜어스 주식회사 — 농업매니지먼트" : `${title} | 팜어스 주식회사`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
+// 방문 기록(/edit/stats): 관리자 화면과 없는 페이지(404)는 세지 않습니다.
+const countVisit = !noindex && !Astro.url.pathname.startsWith("/404");
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -87,5 +90,6 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
+    {countVisit && <script is:inline set:html={VISIT_SCRIPT} />}
   </body>
 </html>

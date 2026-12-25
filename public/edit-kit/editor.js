@@ -85,7 +85,7 @@
   <div class="fe-side">
     <strong>✏️ 화면 편집</strong><span class="fe-count">수정 없음</span>
     <button type="button" class="fe-save">저장</button><button type="button" class="fe-undo">모두 취소</button>
-    <a href="/admin">📝 게시판</a><button type="button" class="fe-exit">편집 끝내기</button><button type="button" class="fe-logout">로그아웃</button>
+    <a href="/admin">📝 게시판</a><a href="/edit/stats" target="_blank" rel="noopener">📊 방문 통계</a><button type="button" class="fe-exit">편집 끝내기</button><button type="button" class="fe-logout">로그아웃</button>
     <button type="button" class="fe-fold" title="도구 막대 접기/펴기">도구 접기</button>
     <p class="fe-msg" aria-live="polite"></p>
   </div>`;
