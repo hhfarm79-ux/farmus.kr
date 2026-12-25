@@ -111,7 +111,7 @@
       root.append(g);
       // 마지막 날(오늘)부터 거꾸로 띄엄띄엄 날짜를 적습니다.
       if ((pts.length - 1 - i) % every === 0) {
-        const t = svg("text", { x: Math.min(cx, W - 16), y: H - 6, "text-anchor": "middle" });
+        const t = svg("text", { x: Math.min(cx, W - 19), y: H - 6, "text-anchor": "middle" });
         t.textContent = short(p.day);
         root.append(t);
       }
