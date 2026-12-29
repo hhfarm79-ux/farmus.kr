@@ -157,7 +157,7 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions** 에 넣�
 
 ## Cloudflare (Workers)
 
-지금은 Cloudflare **Workers** 프로젝트 `farmus-kr` 로 배포합니다. `main` 에 반영되면 자동으로 빌드(`npm run build`)와 배포(`npx wrangler deploy`)가 됩니다. 정적 페이지는 `dist/`, 게시판 API와 글 페이지는 `worker/index.js` 가 D1 데이터베이스 `farmus` 와 함께 처리합니다. 관리자 비밀번호는 Worker의 **설정 → 변수 및 비밀** 에 `ADMIN_PASSWORD`, `SESSION_SECRET` 를 "비밀(Secret)"로 넣습니다.
+지금은 Cloudflare **Workers** 프로젝트 `farmus-kr` 로 배포합니다. 2026-12-30부터 GitHub 자동 배포를 끊고 노트북에서 바로 올립니다(`노트북에서_바로_고치기.md`). `main` 에 병합해도 사이트는 바뀌지 않습니다. 정적 페이지는 `dist/`, 게시판 API와 글 페이지는 `worker/index.js` 가 D1 데이터베이스 `farmus` 와 함께 처리합니다. 관리자 비밀번호는 Worker의 **설정 → 변수 및 비밀** 에 `ADMIN_PASSWORD`, `SESSION_SECRET` 를 "비밀(Secret)"로 넣습니다.
 
 아래는 예전 Pages 방식 안내입니다.
 
