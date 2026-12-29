@@ -1,6 +1,5 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import Crumbs from "../../../components/Crumbs.astro";
 import StoryNav from "../../../components/StoryNav.astro";
 import organic from "../../../data/organic.json";
 
@@ -19,7 +18,6 @@ const paragraphs = episode.text.split(/\n\n+/).filter(Boolean);
 <Base title={`${episode.num}. ${episode.title}`} description={episode.excerpt} image={episode.images[0]?.src}>
   <header class="page-hero">
     <div class="wrap">
-      <Crumbs items={[{ href: "/story", label: "이야기" }, { href: "/story/organic", label: "ORGANIC STORY" }, { label: episode.num }]} />
       <p class="eyebrow">Organic Story {episode.num}</p>
       <h1>{episode.title}</h1>
     </div>

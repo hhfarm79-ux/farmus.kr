@@ -521,20 +521,6 @@ h4 {
   word-break: keep-all;
 }
 
-.crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  color: var(--color-muted);
-  font-size: 0.92rem;
-  margin-bottom: 0.8rem;
-}
-
-.crumbs a {
-  color: var(--color-brand-dark);
-  text-decoration: none;
-}
-
 .subnav {
   display: flex;
   gap: 0.45rem;

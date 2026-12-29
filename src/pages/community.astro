@@ -3,7 +3,6 @@ import Base from "../layouts/Base.astro";
 import PageHero from "../components/PageHero.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
 import SnsIcons from "../components/SnsIcons.astro";
-import Crumbs from "../components/Crumbs.astro";
 import company from "../data/company.json";
 import { contact, sns } from "../lib/site";
 
@@ -13,7 +12,6 @@ const description = "팜어스 공지사항, 유튜브, 인스타그램, 페이�
 <Base title="소통" description={description}>
   <section class="section notice-top" id="notice">
     <div class="wrap">
-      <Crumbs items={[{ label: "소통" }]} />
       <div class="section-head">
         <div>
           <p class="eyebrow">Notices</p>

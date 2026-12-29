@@ -1,23 +1,15 @@
 ---
-import Crumbs from "./Crumbs.astro";
-
-interface Item {
-  href?: string;
-  label: string;
-}
 interface Props {
   en: string;
   title: string;
   lede: string;
-  crumbs?: Item[];
   titleClass?: string;
 }
-const { en, title, lede, crumbs = [], titleClass } = Astro.props;
+const { en, title, lede, titleClass } = Astro.props;
 ---
 
 <header class="page-hero">
   <div class="wrap">
-    {crumbs.length > 0 && <Crumbs items={crumbs} />}
     <p class="eyebrow">{en}</p>
     <h1 class={titleClass}>{title}</h1>
     <p class="lede">{lede}</p>
