@@ -68,13 +68,14 @@ export function cssOf(s, fonts, edit) {
   if (s.font && fonts[s.font]) out.push(`font-family:${fonts[s.font].css}`);
   if (s.color) out.push(`color:${s.color}`);
   if (s.bg) out.push(`background-color:${s.bg}`);
-  if (s.size) out.push(`font-size:${s.size}px`);
+  // 공개 화면: 큰 글자는 폭 540px 아래에서만 화면에 맞춰 줄어듭니다. PC 크기는 그대로입니다.
+  if (s.size) out.push(`font-size:${!edit && s.size > 24 ? `clamp(24px,${(s.size / 5.4).toFixed(2)}vw,${s.size}px)` : `${s.size}px`}`);
   if (s.ls !== undefined) out.push(`letter-spacing:${s.ls}em`);
   if (s.lh) out.push(`line-height:${s.lh}`);
   if (s.align) out.push(`text-align:${s.align}`);
   if (s.weight) out.push(`font-weight:${s.weight}`);
   if (s.italic) out.push("font-style:italic");
-  if (s.w) out.push(`width:${s.w}px`, "max-width:100%", "box-sizing:border-box");
+  if (s.w) out.push(`--fe-w:${s.w}px`, `width:${s.w}px`, "max-width:100%", "box-sizing:border-box");
   if (s.img) {
     if (s.h) out.push(`height:${s.h}px`, "object-fit:cover");
     else if (s.w) out.push("height:auto");
@@ -113,6 +114,16 @@ export function cleanInlineStyle(text) {
   return out.join(";");
 }
 
+// 글 안의 일부 글자에 준 큰 글씨도 공개 화면에서는 휴대폰 폭에 맞춰 줄어들게 합니다(저장된 값은 그대로).
+export function fluidText(html) {
+  return String(html).replace(/(<span\b[^>]*?\bstyle=")([^"]*)"/gi, (_, head, css) => {
+    const fluid = css.replace(/(^|;)\s*font-size:\s*(\d+(?:\.\d+)?)px/gi, (m, sep, n) =>
+      +n > 24 ? sep + "font-size:clamp(24px," + (n / 5.4).toFixed(2) + "vw," + n + "px)" : m,
+    );
+    return head + fluid + '"';
+  });
+}
+
 // 쓰인 글씨체만 구글 폰트에서 불러옵니다. all 이면 전부(편집 화면에서 미리 보기용).
 export function fontLink(texts, all = false) {
   const fams = [];
@@ -125,7 +136,10 @@ export function fontLink(texts, all = false) {
   return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fams.map((g) => "family=" + g).join("&")}&display=swap">`;
 }
 
-// 공개 화면에서도 필요한 작은 규칙: 휴대폰에서는 끌어 옮긴 위치·떠 있는 사진을 풀어 화면 밖으로 나가지 않게 합니다.
+// 공개 화면에서도 필요한 작은 규칙: 좁은 화면에서는 끌어 옮긴 위치·떠 있는 사진을 풀고,
+// PC에서 정한 칸 너비가 바깥 틀을 화면보다 넓히지 않게 합니다. 화면보다 긴 낱말은 줄을 바꿉니다.
 export const PUBLIC_CSS =
-  "<style>@media (max-width:640px){[data-fe-xy]{translate:none!important}[data-fe-float]{float:none!important;margin:0 auto 0.8em!important;display:block}}" +
+  "<style>@media (max-width:1000px){[data-fe-xy]{translate:none!important}" +
+  '[style*="--fe-w"]{width:min(var(--fe-w),100%)!important;min-width:0}[data-e]{overflow-wrap:break-word}.duo>*{min-width:0}}' +
+  "@media (max-width:640px){[data-fe-float]{float:none!important;margin:0 auto 0.8em!important;display:block}}" +
   "img[data-fe-new]{height:auto}</style>";

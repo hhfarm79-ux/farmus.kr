@@ -1,7 +1,7 @@
 // 화면 편집(/edit): 고친 글·사진을 D1(page_edits)에 저장하고, 페이지를 보낼 때 덮어씁니다.
 // 원래 페이지(dist)는 그대로 두고, data-e 표시가 붙은 칸만 바꿉니다.
 import { json } from "./posts.mjs";
-import { FONTS, PUBLIC_CSS, cleanInlineStyle, cleanStyle, cssOf, fontLink } from "./edit-style.mjs";
+import { FONTS, PUBLIC_CSS, cleanInlineStyle, cleanStyle, cssOf, fluidText, fontLink } from "./edit-style.mjs";
 
 // 열쇠 종류
 //   t…/i…/gt…/gi…   빌드 때 붙인 원래 칸 (글/사진)
@@ -99,7 +99,7 @@ function newBoxHtml(key, box, editMode) {
   if (box.tag === "img") {
     return `<img data-e="${key}"${meta}${marks} src="${escapeAttr(box.src)}" alt="${escapeAttr(box.alt || "")}" loading="lazy" style="${escapeAttr(style)}">`;
   }
-  return `<${box.tag} data-e="${key}"${meta}${marks} style="${escapeAttr(style)}">${box.html || ""}</${box.tag}>`;
+  return `<${box.tag} data-e="${key}"${meta}${marks} style="${escapeAttr(style)}">${editMode ? box.html || "" : fluidText(box.html || "")}</${box.tag}>`;
 }
 
 // 페이지(HTML 응답)에 고친 내용을 덮어씁니다. editMode면 편집 도구를 붙입니다.
@@ -148,7 +148,8 @@ export function applyEdits(response, edits, { editMode = false, path = "/" } = {
           el.removeAttribute("srcset");
           el.removeAttribute("sizes");
         } else {
-          el.setInnerContent(el.hasAttribute("data-month") ? monthHtml(e.value) : e.value, { html: true });
+          const html = editMode ? e.value : fluidText(e.value);
+          el.setInnerContent(el.hasAttribute("data-month") ? monthHtml(html) : html, { html: true });
         }
       }
       if (st) {
@@ -167,7 +168,7 @@ export function applyEdits(response, edits, { editMode = false, path = "/" } = {
   });
 
   const used = [...(edits?.values() || [])].map((r) => String(r.value));
-  const headExtra = (editMode ? fontLink([], true) : fontLink(used)) + (styles.size || boxes.size ? PUBLIC_CSS : "");
+  const headExtra = (editMode ? fontLink([], true) : fontLink(used)) + (edits?.size ? PUBLIC_CSS : "");
   if (headExtra && !editMode) {
     rewriter = rewriter.on("head", {
       element(el) {
