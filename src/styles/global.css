@@ -2268,6 +2268,10 @@ details.faq-item summary {
 }
 
 .invite {
+  background: white;
+}
+
+.invite.band-tint {
   background: var(--color-tint);
 }
 

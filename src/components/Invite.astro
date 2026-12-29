@@ -1,10 +1,15 @@
 ---
 import { contact } from "../lib/site";
 import profile from "../data/profile.json";
+// tint: 바로 위 구역과 같은 연한 녹색 배경 (농업매니지먼트 화면)
+interface Props {
+  tint?: boolean;
+}
+const { tint = false } = Astro.props;
 const { title, text } = profile.invite;
 ---
 
-<section class="section invite">
+<section class:list={["section", "invite", { "band-tint": tint }]}>
   <div class="wrap invite-grid">
     <div>
       <h2>{title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h2>
