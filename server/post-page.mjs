@@ -32,7 +32,7 @@ export async function renderPostPage(context, board) {
 <body>
   <header class="site-header">
     <div class="wrap header-bar">
-      <a class="logo" href="/"><img src="/brand/logo-white.png" width="126" height="42" alt="farmus"></a>
+      <a class="logo" href="/"><img src="/brand/wordmark-green.png" width="126" height="42" alt="farmus"></a>
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="메뉴 열기"><span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
       <nav id="nav-panel" class="site-nav" aria-label="주요">
         ${NAV.map(([href, en]) => `<a class="nav-link" href="${href}">${en}</a>`).join("")}

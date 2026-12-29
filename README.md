@@ -250,8 +250,9 @@ npx wrangler d1 migrations apply farmus --remote
 
 - `src/pages` 메뉴 페이지
 - `src/data` 이전 사이트에서 정리한 글과 이미지 목록
+- `src/data/profile.json` 홈·회사소개·농업매니지먼트의 글(소개, 두 사람 이야기, 사업 영역, 연혁). 회사소개서와 같은 내용으로 맞춥니다.
 - `public/media` 가로 1600px 이하로 줄인 WebP
-- `public/brand` 기존 farmus 워드마크. 헤더·푸터는 흰 글자 버전입니다.
+- `public/brand` 기존 farmus 워드마크. 헤더는 `wordmark-green.png`, 푸터는 흰 글자 버전입니다.
 - `server/instagram.mjs` 인스타그램 사진 조회와 토큰 갱신. 비밀은 없습니다.
 - `.github/workflows/refresh-instagram-token.yml` 장기 토큰 주간 갱신.
 

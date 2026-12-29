@@ -6,10 +6,11 @@
   --color-forest: #083528;
   --color-ink: #17211c;
   --color-muted: #5c6a63;
-  --color-cream: #f3f0e8;
-  --color-paper: #fbfaf6;
-  --color-sand: #e4ddd0;
-  --color-line: #ddd6c8;
+  --color-cream: #ffffff;
+  --color-paper: #f6f9f7;
+  --color-sand: #dfe8e2;
+  --color-line: #d5dfd9;
+  --color-tint: #edf4ef;
   --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
 
@@ -82,8 +83,9 @@ textarea {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--color-brand);
-  color: white;
+  background: white;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .header-bar {
@@ -116,12 +118,12 @@ textarea {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: white;
+  color: var(--color-forest);
   cursor: pointer;
 }
 
 .nav-toggle:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--color-tint);
 }
 
 .nav-toggle-icon {
@@ -191,7 +193,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-  color: white;
+  color: var(--color-ink);
   padding: 0.55rem 0.72rem;
   border-radius: 10px;
   font-family: Outfit, "Pretendard", sans-serif;
@@ -210,8 +212,13 @@ textarea {
   font-weight: 600;
 }
 
+.nav-link:hover {
+  color: var(--color-brand-dark);
+}
+
 .nav-link[aria-current="page"] {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--color-tint);
+  color: var(--color-brand-dark);
 }
 
 .site-main {
@@ -235,6 +242,7 @@ h1,
   line-height: 1.18;
   letter-spacing: -0.03em;
   font-weight: 750;
+  word-break: keep-all;
   margin: 0.35rem 0 0.8rem;
 }
 
@@ -332,7 +340,14 @@ h1,
 }
 
 .section {
-  padding: 3.2rem 0;
+  padding: clamp(3.5rem, 7vw, 6.5rem) 0;
+}
+
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  word-break: keep-all;
 }
 
 .section-head {
@@ -369,8 +384,9 @@ h1,
   white-space: normal;
 }
 
-.band {
-  background: white;
+.band,
+.band-tint {
+  background: var(--color-tint);
 }
 
 .band-forest {
@@ -453,6 +469,7 @@ h1,
   flex-direction: column;
   background: white;
   border-radius: 18px;
+  border: 1px solid var(--color-line);
   overflow: hidden;
   text-decoration: none;
   min-height: 100%;
@@ -496,7 +513,12 @@ h1,
 }
 
 .page-hero {
-  padding: 2.4rem 0 1.2rem;
+  padding: clamp(2.4rem, 5vw, 4rem) 0 clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.page-hero h1 {
+  font-weight: 750;
+  word-break: keep-all;
 }
 
 .crumbs {
@@ -589,10 +611,11 @@ h1,
 }
 
 .info-table th {
-  width: 8.5rem;
+  width: 9.5rem;
+  white-space: nowrap;
   color: var(--color-muted);
   font-weight: 650;
-  background: #f7f4ee;
+  background: #f3f8f5;
 }
 
 .doc {
@@ -621,7 +644,6 @@ h1,
   background: var(--color-forest);
   color: white;
   padding: 2.6rem 0 1.2rem;
-  margin-top: 2rem;
 }
 
 .footer-grid {
@@ -1445,7 +1467,7 @@ details.faq-item summary {
     right: 0;
     margin: 0;
     padding: 0.6rem 1rem 1.1rem;
-    background: #f7f4ee;
+    background: #f3f8f5;
     flex-direction: column;
     align-items: stretch;
     box-shadow: 0 16px 30px rgba(0, 0, 0, 0.08);
@@ -1604,177 +1626,712 @@ details.faq-item summary {
   padding: 2.4rem 0 0.4rem;
 }
 
-/* 첫 화면: 팜어스 소개 (손 사진 + 소개글) */
-.intro {
-  background: #0e100f;
-  color: #f4f2ec;
-}
-
-.intro-photo {
-  /* 사진 비율(2400×1696)보다 높아지지 않고, 화면 한 장을 넘지도 않는 높이 */
-  --photo-h: min(70.67vw, calc(100svh - var(--header-h)));
-  /* 손가락 끝부터 손목까지 다 들어오는 폭. 화면이 더 넓으면 남는 양옆은 흐린 배경으로 채운다 */
-  --photo-w: min(100vw, calc(var(--photo-h) * 1.667));
-  --photo-fade: min(calc((100vw - var(--photo-w)) / 2), calc(var(--photo-w) * 0.08));
-  position: relative;
-  overflow: hidden;
-}
-
-.intro-photo::before {
-  content: "";
-  position: absolute;
-  inset: -180px;
-  background: url("/media/home/farmus-hands-900.webp") center / cover;
-  filter: blur(90px) brightness(0.4);
-}
-
-.intro-photo img {
-  position: relative;
-  display: block;
-  width: min(100%, var(--photo-w));
-  height: var(--photo-h);
-  margin: 0 auto;
-  object-fit: cover;
-  object-position: center 40%;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--photo-fade), #000 calc(100% - var(--photo-fade)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--photo-fade), #000 calc(100% - var(--photo-fade)), transparent);
-}
-
-.intro-photo::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 22%;
-  background: linear-gradient(to bottom, rgba(14, 16, 15, 0), #0e100f);
-  pointer-events: none;
-}
-
-.intro-body {
-  padding: 1.5rem 1.25rem 5rem;
-}
-
-.intro-text {
-  max-width: 44rem;
-  margin: 0 auto;
-  font-size: 1.12rem;
-  line-height: 1.95;
-  color: rgba(244, 242, 236, 0.84);
+/* ------------------------------------------------------------------
+   리뉴얼(회사소개서 디자인): 홈·회사소개·농업매니지먼트에서 쓰는 모양
+   ------------------------------------------------------------------ */
+.display {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
   word-break: keep-all;
 }
 
-.intro-text p {
-  margin: 0 0 1.5rem;
+.section-head .display {
+  font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+  line-height: 1.3;
+  margin: 0;
 }
 
-.intro-text strong {
-  color: #fff;
-  font-weight: 700;
+.section-head:has(.display) {
+  margin-bottom: clamp(1.8rem, 4vw, 3rem);
 }
 
-.intro-eyebrow {
-  margin: 0 0 0.6rem;
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6fd3a0;
-}
-
-.intro-title {
-  font-weight: 750;
-  line-height: 1.18;
-  color: #fff;
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
-  letter-spacing: -0.01em;
-  margin: 0 0 1.4rem;
-}
-
-.intro-bar {
-  color: #6fd3a0;
+.bar {
+  color: var(--color-brand);
   font-weight: 400;
 }
 
-.intro-lead {
-  font-size: 1.22rem;
-  color: #fff;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+.btn-ghost {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: white;
 }
 
-.intro-quote {
-  margin-top: 2.6rem !important;
-  font-size: clamp(1.4rem, 3vw, 1.9rem);
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 첫 화면: 손 사진은 자르지 않고 원래 비율 그대로 */
+.hh {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  background: var(--color-forest);
+  color: white;
+}
+
+.hh-photo {
+  order: 2;
+}
+
+.hh-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hh-copy {
+  align-self: center;
+  padding: 2rem 2.5rem 2rem max(1rem, calc((100vw - 1120px) / 2));
+  word-break: keep-all;
+}
+
+.hh-copy h1 {
+  margin: 0 0 1.2rem;
+  font-size: clamp(2rem, 3.35vw, 4rem);
+  line-height: 1.28;
+}
+
+.hh-copy p {
+  margin: 0;
+  max-width: 30rem;
+  font-size: 1.12rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.hh-copy .hero-actions {
+  margin-top: 2rem;
+}
+
+/* 왼쪽 큰 제목 + 오른쪽 글 */
+.duo {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 1.8rem clamp(2rem, 6vw, 5rem);
+}
+
+.copy {
+  max-width: 42rem;
+  word-break: keep-all;
+}
+
+.copy p {
+  margin: 0 0 1.3rem;
+  line-height: 1.85;
+}
+
+.copy > :last-child {
+  margin-bottom: 0;
+}
+
+.copy-lead,
+.copy p.copy-lead {
+  margin: 0 0 1.3rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  font-weight: 650;
+  line-height: 1.65;
+  color: var(--color-brand-dark);
+  word-break: keep-all;
+}
+
+.copy .name-mean {
+  margin-top: 2rem;
+  padding: 1.3rem 1.5rem;
+  background: var(--color-tint);
+}
+
+.name-mean strong {
+  font-size: 1.3rem;
+}
+
+.name-mean strong span {
+  color: var(--color-brand);
+  font-weight: 400;
+}
+
+.mv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 2.4rem 0 0;
+}
+
+.mv dt {
   font-weight: 750;
-  line-height: 1.35;
-  color: #fff;
+  color: var(--color-brand-dark);
 }
 
-.intro-chain {
+.mv dd {
+  margin: 0.3rem 0 0;
+}
+
+/* 왜 농업매니지먼트인가 */
+.why-text {
+  max-width: 42rem;
+  margin: 1.4rem 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  word-break: keep-all;
+}
+
+.asks {
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.asks div {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 0.2rem clamp(2rem, 6vw, 5rem);
+  padding: 1.35rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  word-break: keep-all;
+}
+
+.asks dt {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #7fd6a6;
+}
+
+.asks dd {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.answer {
+  max-width: 44rem;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.answer strong {
+  display: block;
+  color: #7fd6a6;
+}
+
+/* 사업 영역: 홈(3×2)과 농업매니지먼트(한 줄씩) */
+.area-grid {
   list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  margin: 0 0 0.9rem;
-  padding: 1.15rem 1.5rem;
-  border: 1px solid rgba(111, 211, 160, 0.35);
-  border-radius: 10px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.4rem 2rem;
 }
 
-.intro-chain li {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  font-size: clamp(0.95rem, 1.9vw, 1.2rem);
+.area-grid li {
+  border-top: 2px solid var(--color-forest);
+  padding-top: 1.1rem;
+}
+
+.area-grid h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.22rem;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.area-grid p {
+  margin: 0;
+  color: var(--color-muted);
+  word-break: keep-all;
+}
+
+.area-rows,
+.strengths {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.area-rows {
+  border-top: 2px solid var(--color-forest);
+}
+
+.area-rows div {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 0.3rem clamp(2rem, 6vw, 5rem);
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.area-rows dt {
+  font-size: 1.28rem;
   font-weight: 700;
-  color: #fff;
-  white-space: nowrap;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
 }
 
-.intro-chain li:last-child {
-  flex: 0 0 auto;
+.area-rows dd,
+.strengths dd {
+  margin: 0;
+  color: var(--color-muted);
 }
 
-.intro-chain li:not(:last-child)::after {
-  content: "→";
-  flex: 1 1 auto;
+.strengths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.strengths dt {
+  margin-bottom: 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* 브랜드 제품 사진 */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem 1.4rem;
+}
+
+.shot-card {
+  text-decoration: none;
+}
+
+.shot-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  background: white;
+}
+
+.shot-card h3 {
+  margin: 0.9rem 0 0.1rem;
+  font-size: 1.2rem;
+}
+
+.shot-card:hover h3 {
+  color: var(--color-brand-dark);
+}
+
+.shot-card p {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--color-muted);
+}
+
+/* 두 길이 만나는 그림 */
+.paths {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem;
+  margin: clamp(1.5rem, 4vw, 2.6rem) 0 0;
+}
+
+.paths svg {
+  display: block;
+  width: 100%;
+  height: 200px;
+}
+
+.paths path {
+  stroke-width: 5;
+}
+
+.p-a {
+  stroke: var(--color-forest);
+}
+
+.p-b {
+  stroke: var(--color-brand);
+}
+
+.paths-from {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 200px;
+  padding: 0.4rem 0;
+}
+
+.paths p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.paths strong {
+  display: block;
+  font-size: 1.3rem;
+}
+
+.paths span {
+  color: var(--color-muted);
+}
+
+.paths-to strong {
+  font-size: 1.9rem;
+  color: var(--color-brand-dark);
+}
+
+.paths-note {
+  max-width: 44rem;
+  margin: 1.8rem 0 0;
+  font-size: 1.12rem;
+  word-break: keep-all;
+}
+
+.together {
+  margin-top: clamp(1.8rem, 4vw, 3rem);
+}
+
+/* 두 사람 이야기 */
+.people {
+  display: grid;
+  gap: clamp(3.5rem, 7vw, 6rem);
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 1.4rem clamp(2rem, 6vw, 5rem);
+}
+
+.person > header {
+  align-self: start;
+  border-top: 2px solid var(--color-forest);
+  padding-top: 1.1rem;
+}
+
+.person > header h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.person > header p {
+  margin: 0.4rem 0 0;
+}
+
+.person > header .person-duty {
+  color: var(--color-muted);
+}
+
+.person .copy h3 {
+  margin: 0 0 1.3rem;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+
+.copy .turn {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--color-brand-dark);
+}
+
+/* 걸어온 길 */
+.years {
+  margin: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.years div {
+  position: relative;
+  padding: 1.15rem 0 1.15rem 6.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.years dt {
+  position: absolute;
+  left: 0;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.4;
+  color: var(--color-brand-dark);
+}
+
+.years dd {
+  display: flex;
+  margin: 0 0 0.35rem;
+  word-break: keep-all;
+}
+
+.years dd span {
+  flex: 0 0 3rem;
+  color: var(--color-muted);
+}
+
+.values {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+/* 사업 추진 구조 */
+.org {
+  max-width: 60rem;
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
   text-align: center;
-  color: #6fd3a0;
-  font-weight: 400;
+  word-break: keep-all;
 }
 
-.intro-close {
-  margin: 2.6rem 0 0 !important;
-  padding: 1.4rem 1.5rem;
-  border-left: 3px solid var(--color-brand);
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
-  border-radius: 0 10px 10px 0;
+.org h3,
+.org h4,
+.org p {
+  margin: 0;
 }
 
-@media (max-width: 640px) {
-  .intro-body {
-    padding: 0.5rem 1.1rem 3.5rem;
+.org h3 {
+  font-size: 1.35rem;
+}
+
+.org-hub,
+.org-result {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1.4rem 1.2rem;
+  color: white;
+}
+
+.org-hub {
+  background: var(--color-forest);
+}
+
+.org-result {
+  background: var(--color-brand-dark);
+}
+
+.org ul {
+  --line: 2px solid var(--color-brand);
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* 팜어스 → 네 분야 → 결과를 잇는 선 */
+.org li {
+  position: relative;
+  margin: 3.4rem 0.5rem;
+  padding: 1.3rem 0.8rem;
+  background: white;
+}
+
+.org li::before,
+.org li::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  height: 1.7rem;
+  border-left: var(--line);
+}
+
+.org li::before {
+  bottom: 100%;
+}
+
+.org li::after {
+  top: 100%;
+}
+
+.org ul::before,
+.org ul::after {
+  content: "";
+  position: absolute;
+  left: 12.5%;
+  right: 12.5%;
+  height: calc(100% - 3.4rem);
+  top: 1.7rem;
+  border: 0 solid var(--color-brand);
+  border-width: 2px 0;
+  pointer-events: none;
+}
+
+.org ul::after {
+  left: 50%;
+  right: auto;
+  top: 0;
+  width: 0;
+  height: 100%;
+  border: 0;
+  border-left: var(--line);
+  /* 가운데 세로선은 위아래 1.7rem만 보입니다 */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 1.7rem no-repeat, linear-gradient(#000 0 0) bottom / 100% 1.7rem no-repeat;
+  mask: linear-gradient(#000 0 0) top / 100% 1.7rem no-repeat, linear-gradient(#000 0 0) bottom / 100% 1.7rem no-repeat;
+}
+
+.org li p {
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+  color: var(--color-muted);
+}
+
+/* 맨 아래 함께하기 */
+.site-main > .band-forest:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.invite-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: end;
+  word-break: keep-all;
+}
+
+.invite h2 {
+  margin: 0 0 1.2rem;
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-weight: 750;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+}
+
+.invite p {
+  margin: 0;
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.invite .invite-lines {
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  font-weight: 750;
+  line-height: 1.6;
+}
+
+.invite-lines a {
+  color: white;
+  text-decoration: none;
+}
+
+.invite-lines a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 1080px) {
+  .hh-copy {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 
-  .intro-text {
-    font-size: 1.02rem;
-    line-height: 1.85;
-  }
-
-  .intro-lead {
-    font-size: 1.08rem;
-  }
-
-  .intro-chain {
-    padding: 0.95rem 0.75rem;
-    gap: 0.2rem;
-  }
-
-  .intro-chain li {
-    gap: 0.2rem;
-    font-size: clamp(0.7rem, 3.2vw, 0.95rem);
+  .area-grid,
+  .shots {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
+@media (max-width: 900px) {
+  .hh,
+  .duo,
+  .person,
+  .invite-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hh-photo {
+    order: 0;
+  }
+
+  .hh-copy {
+    padding: 1.8rem 1.25rem 2.8rem;
+  }
+
+  .hh-copy h1 {
+    font-size: clamp(1.9rem, 8.4vw, 3rem);
+  }
+}
+
+@media (max-width: 720px) {
+  .section-head:has(.display) {
+    align-items: flex-start;
+  }
+
+  .asks div,
+  .area-rows div,
+  .area-grid,
+  .strengths,
+  .mv {
+    grid-template-columns: 1fr;
+  }
+
+  .area-grid {
+    gap: 1.6rem;
+  }
+
+  .shots {
+    gap: 1.4rem 0.8rem;
+  }
+
+  .shot-card h3 {
+    font-size: 1.05rem;
+    margin-top: 0.6rem;
+  }
+
+  .shot-card p {
+    font-size: 0.88rem;
+    word-break: keep-all;
+  }
+
+  /* 휴대폰에서는 두 길이 위에서 아래로 만납니다 */
+  .paths {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    text-align: center;
+  }
+
+  .paths-from {
+    flex-direction: row;
+    height: auto;
+    gap: 1rem;
+  }
+
+  .paths-from p {
+    flex: 1;
+  }
+
+  .paths-from span {
+    font-size: 0.92rem;
+    word-break: keep-all;
+  }
+
+  .paths svg {
+    width: 120px;
+    height: 50vw;
+    margin: calc((120px - 50vw) / 2) auto;
+    transform: rotate(90deg) scaleY(-1);
+  }
+
+  .years div {
+    padding-left: 4.4rem;
+  }
+
+  .years dt {
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .org ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+  }
+
+  .org li {
+    margin: 0;
+  }
+
+  .org li::before,
+  .org li::after,
+  .org ul::before,
+  .org ul::after {
+    display: none;
+  }
+}

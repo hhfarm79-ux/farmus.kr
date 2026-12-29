@@ -1,0 +1,18 @@
+---
+import { contact } from "../lib/site";
+import profile from "../data/profile.json";
+const { title, text } = profile.invite;
+---
+
+<section class="section band-forest invite">
+  <div class="wrap invite-grid">
+    <div>
+      <h2>{title.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h2>
+      <p>{text}</p>
+    </div>
+    <p class="invite-lines">
+      <a href={contact.phoneHref}>{contact.phone}</a><br />
+      <a href={contact.emailHref}>{contact.email}</a>
+    </p>
+  </div>
+</section>

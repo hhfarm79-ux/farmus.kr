@@ -1,79 +1,104 @@
 ---
 import Base from "../layouts/Base.astro";
+import HandsHero from "../components/HandsHero.astro";
+import TwoPaths from "../components/TwoPaths.astro";
+import Invite from "../components/Invite.astro";
 import YouTubeLatest from "../components/YouTubeLatest.astro";
-import FarmusIntro from "../components/FarmusIntro.astro";
-import { contact } from "../lib/site";
 import brands from "../data/brands.json";
 import organic from "../data/organic.json";
+import profile from "../data/profile.json";
 
-const mosaic = [brands[0], brands[1], brands[2]].map((brand) => brand.images[0]).filter(Boolean);
-const stories = [...organic].slice(0, 3); // ORGANIC STORY는 1편부터
-const description = "팜어스 주식회사는 재배 관리부터 가공·품질, 패키지·브랜딩, 판매·유통까지 잇는 농업매니지먼트 회사입니다.";
+// 이 화면의 글은 대부분 src/data/profile.json 에 있습니다.
+const { hero, what, why, together, areas } = profile;
+const photos = profile.brandPhotos as Record<string, { src: string; w: number; h: number }>;
+const stories = organic.slice(0, 3); // ORGANIC STORY는 1편부터
+const description = "팜어스 주식회사는 농업의 가치를 찾아 지속 가능한 사업으로 키우는 농업매니지먼트 기업입니다. 사람과 기술과 시장을 연결합니다.";
 ---
 
-<Base title="홈" description={description} image={mosaic[0]?.src}>
-  <section class="intro" aria-labelledby="intro-title">
-    <div class="intro-photo">
-      <img
-        src="/media/home/farmus-hands-1400.webp"
-        srcset="/media/home/farmus-hands-900.webp 900w, /media/home/farmus-hands-1400.webp 1400w, /media/home/farmus-hands-2400.webp 2400w"
-        sizes="100vw"
-        width="2400"
-        height="1696"
-        alt="흙 묻은 농부의 두 손 위에 Discover a Story. Deliver a Value. 문구와 farmus 로고"
-        fetchpriority="high"
-      />
-    </div>
-    <div class="intro-body">
-      <FarmusIntro as="h1" />
+<Base title="홈" description={description} image="/media/home/farmus-hands-1400.webp">
+  <HandsHero lines={hero.title} text={hero.text}>
+    <a class="btn btn-light" href="/about">팜어스 이야기</a>
+    <a class="btn btn-ghost" href="/management">하는 일 보기</a>
+  </HandsHero>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="display">{what.title}</h2>
+      <div class="copy">
+        <p class="copy-lead">{what.lead}</p>
+        <p>{what.body[0]}</p>
+        <p class="name-mean"><strong>FARM + US <span>│</span> Earth</strong><br />{what.name}</p>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="brands">
+  <section class="section band-forest">
+    <div class="wrap">
+      <h2 class="display">{why.title[0]}<br />{why.title[1]}</h2>
+      <dl class="asks">
+        {why.questions.map((q) => <div><dt>{q.name}</dt><dd>{q.text}</dd></div>)}
+      </dl>
+      <p class="answer">{why.answer} <strong>{why.answerStrong}</strong></p>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="wrap">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Brand</p>
-          <h2>팜어스의 브랜드</h2>
-          <p class="muted">산지와 작물이 이름이 된 여섯 브랜드입니다.</p>
-        </div>
+        <h2 class="display">농업의 현장부터<br />시장과 지역의 미래까지</h2>
+        <a class="more" href="/management">사업 영역 자세히</a>
+      </div>
+      <ul class="area-grid">
+        {areas.map((area) => <li><h3>{area.name}</h3><p>{area.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band-tint" id="brands">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display">산지의 이야기에<br />이름과 얼굴을 붙였습니다</h2>
         <a class="more" href="/brand">전체 브랜드</a>
       </div>
-      <div class="cards">
-        {brands.map((brand) => (
-          <a class="card" href={`/brand/${brand.slug}`}>
-            <div class="card-media contain">
-              {brand.images[0] && <img src={brand.images[0].src} alt="" width={brand.images[0].w} height={brand.images[0].h} />}
-            </div>
-            <div class="card-body">
-              <span class="card-en">{brand.en}</span>
+      <div class="shots">
+        {brands.map((brand) => {
+          const photo = photos[brand.slug];
+          return (
+            <a class="shot-card" href={`/brand/${brand.slug}`}>
+              <img src={photo.src} alt="" width={photo.w} height={photo.h} loading="lazy" />
               <h3>{brand.name}</h3>
-              <p class="muted">{brand.goods}</p>
-            </div>
-          </a>
-        ))}
+              <p>{brand.goods}</p>
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
 
-  <section class="section band">
+  <section class="section">
     <div class="wrap">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Organic Story</p>
-          <h2>농사에서 브랜드가 되기까지</h2>
-          <p class="muted">24편의 연재가 회사의 출발을 적어 두었습니다.</p>
-        </div>
-        <a class="more" href="/story/organic">24편 읽기</a>
+        <h2 class="display">{together.title[0]}<br />{together.title[1]}</h2>
+        <a class="more" href="/about#people">두 사람의 이야기</a>
+      </div>
+      <TwoPaths />
+      <p class="paths-note">{together.short}</p>
+    </div>
+  </section>
+
+  <section class="section band-tint">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display">농사에서 브랜드가 되기까지</h2>
+        <a class="more" href="/story/organic">ORGANIC STORY 24편 읽기</a>
       </div>
       <div class="cards">
         {stories.map((episode) => (
           <a class="card" href={`/story/organic/${episode.num}`}>
             <div class="card-media">
-              {episode.images[0] && <img src={episode.images[0].src} alt="" width={episode.images[0].w} height={episode.images[0].h} />}
+              {episode.images[0] && <img src={episode.images[0].src} alt="" width={episode.images[0].w} height={episode.images[0].h} loading="lazy" />}
             </div>
             <div class="card-body">
-              <span class="card-en">{episode.num}</span>
               <h3>{episode.title}</h3>
               <p class="muted">{episode.excerpt}</p>
             </div>
@@ -86,28 +111,12 @@ const description = "팜어스 주식회사는 재배 관리부터 가공·품�
   <section class="section" id="sns">
     <div class="wrap">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Community</p>
-          <h2>요즘의 팜어스</h2>
-          <p class="muted">유튜브의 최근 영상을 모았습니다.</p>
-        </div>
+        <h2 class="display">요즘의 팜어스</h2>
         <a class="more" href="/community">소통 페이지</a>
       </div>
       <YouTubeLatest rows={2} />
     </div>
   </section>
 
-  <section class="section band-forest">
-    <div class="wrap split">
-      <div>
-        <p class="eyebrow" style="color:#b7ebcf">Contact</p>
-        <h2>같이 만들 농사와 상품이 있으면 연락 주세요.</h2>
-        <p class="lede"><a href={contact.phoneHref}>{contact.phone}</a></p>
-        <div class="hero-actions">
-          <a class="btn btn-light" href={contact.phoneHref}>전화 문의</a>
-        </div>
-      </div>
-      <p class="lede">본사 {contact.hq}<br />지사 {contact.branch}</p>
-    </div>
-  </section>
+  <Invite />
 </Base>

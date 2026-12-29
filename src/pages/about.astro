@@ -1,72 +1,108 @@
 ---
 import Base from "../layouts/Base.astro";
 import BrochureViewer from "../components/BrochureViewer.astro";
-import FarmusIntro from "../components/FarmusIntro.astro";
+import HandsHero from "../components/HandsHero.astro";
+import TwoPaths from "../components/TwoPaths.astro";
+import Invite from "../components/Invite.astro";
 import { companyName, contact } from "../lib/site";
 import company from "../data/company.json";
+import profile from "../data/profile.json";
 
-const description = "팜어스 주식회사의 비전, 2025년 상호 변경, 상표등록, 서울 본사와 무주 지사 안내입니다.";
+// 소개글·두 사람 이야기·연혁은 src/data/profile.json 에서 고칩니다.
+const { what, why, people, together, values, history } = profile;
+const description = "팜어스가 농업매니지먼트를 시작한 이유, 윤상현 대표와 정성헌 이사의 이야기, 2014년부터 걸어온 길입니다.";
 ---
 
 <Base title="회사소개" description={description} image="/media/home/farmus-hands-1400.webp">
-  <!-- 첫 화면: 홈과 같은 손바닥 사진 + 팜어스 소개글 -->
-  <section class="intro" aria-labelledby="intro-title">
-    <div class="intro-photo">
-      <img
-        src="/media/home/farmus-hands-1400.webp"
-        srcset="/media/home/farmus-hands-900.webp 900w, /media/home/farmus-hands-1400.webp 1400w, /media/home/farmus-hands-2400.webp 2400w"
-        sizes="100vw"
-        width="2400"
-        height="1696"
-        alt="흙 묻은 농부의 두 손 위에 Discover a Story. Deliver a Value. 문구와 farmus 로고"
-        fetchpriority="high"
-      />
-    </div>
-    <div class="intro-body">
-      <FarmusIntro as="h1" />
+  <HandsHero lines={["농업의 가치를 찾아", "지속 가능한 사업으로", "키웁니다"]} text={what.lead}>
+    <a class="btn btn-light" href="#people">두 사람의 이야기</a>
+    <a class="btn btn-ghost" href="#history">걸어온 길</a>
+  </HandsHero>
+
+  <section class="section">
+    <div class="wrap duo">
+      <h2 class="display">FARM + US <span class="bar" aria-hidden="true">│</span> Earth</h2>
+      <div class="copy">
+        <p class="copy-lead">{what.name}</p>
+        {what.body.map((text) => <p>{text}</p>)}
+        <dl class="mv">
+          <div><dt>미션</dt><dd>{what.mission}</dd></div>
+          <div><dt>비전</dt><dd>{what.vision}</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
-  <section class="section band">
+  <section class="section band-forest">
     <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">History</p>
-          <h2>이름과 기록</h2>
-        </div>
+      <h2 class="display">{why.title[0]}<br />{why.title[1]}</h2>
+      <p class="why-text">{why.text}</p>
+      <dl class="asks">
+        {why.questions.map((q) => <div><dt>{q.name}</dt><dd>{q.text}</dd></div>)}
+      </dl>
+      <p class="answer">{why.answer} <strong>{why.answerStrong}</strong></p>
+    </div>
+  </section>
+
+  <section class="section" id="people">
+    <div class="wrap people">
+      {people.map((person) => (
+        <article class="person">
+          <header>
+            <h2>{person.name}</h2>
+            <p>{person.role}</p>
+            <p class="person-duty">{person.duty}</p>
+          </header>
+          <div class="copy">
+            <h3>{person.title}</h3>
+            {person.body.map((text) => <p>{text}</p>)}
+            <p class="turn">{person.turn}</p>
+            {person.after.map((text) => <p>{text}</p>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section band-tint">
+    <div class="wrap">
+      <h2 class="display">{together.title[0]}<br />{together.title[1]}</h2>
+      <TwoPaths />
+      <div class="duo together">
+        <p class="copy-lead">{together.short}</p>
+        <div class="copy"><p>{together.body}</p><p class="turn">{together.closing}</p></div>
       </div>
-      <ol class="flow">
-        <li>
-          <span class="flow-index">2016</span>
-          <h3>고흥해풍쌀 출원</h3>
-          <p>상표등록증 기준 출원일은 2016년 12월 1일, 등록일은 2018년 3월 2일입니다.</p>
-        </li>
-        <li>
-          <span class="flow-index">연재</span>
-          <h3>ORGANIC STORY</h3>
-          <p>농업 교육, 현장, 유기농, 브랜드 개발의 과정이 24편으로 남아 있습니다.</p>
-        </li>
-        <li>
-          <span class="flow-index">04.25</span>
-          <h3>팜어스 주식회사</h3>
-          <p>2025년 4월 25일 팜어스 농업회사법인 주식회사에서 팜어스 주식회사, 영문 Farmus Inc.로 상호를 변경했습니다.</p>
-        </li>
-        <li>
-          <span class="flow-index">공고</span>
-          <h3>www.farmus.kr</h3>
-          <p>회사 공고는 이 홈페이지에 올립니다. 전산 장애가 있으면 전북일보에 게재합니다.</p>
-        </li>
-      </ol>
-      <p class="cluster"><a class="more" href="/story/notices/rename-2025">2025년 4월 25일 결의문 보기</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="history">
+    <div class="wrap duo">
+      <div>
+        <h2 class="display">농부를 만나는 일에서 시작했습니다</h2>
+      </div>
+      <dl class="years">
+        {history.map((year) => (
+          <div>
+            <dt>{year.year}</dt>
+            {year.items.map((item) => <dd>{item.month && <span>{item.month}</span>}{item.text}</dd>)}
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section band-forest">
+    <div class="wrap duo">
+      <h2 class="display">우리가 지키는 가치</h2>
+      <ul class="values">{values.map((value) => <li>{value}</li>)}</ul>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap" style="display:grid;gap:1.4rem">
       <div>
-        <p class="eyebrow">Company</p>
-        <h2>법인 정보</h2>
-        <p class="muted">정관상 사업 목적은 농식품의 생산·가공·유통·브랜드와 함께 지역 시설, 로컬 크리에이터 매니지먼트까지 넓혀져 있습니다. 조문 전문은 공지에 있습니다.</p>
+                <h2 class="display">법인 정보</h2>
+        <p class="muted" style="max-width:46rem;margin-top:1rem">정관상 사업 목적은 농식품의 생산·가공·유통·브랜드와 함께 지역 시설, 로컬 크리에이터 매니지먼트까지 넓혀져 있습니다. 조문 전문은 <a class="more" href="/story/notices/rename-2025">2025년 4월 25일 결의문</a>에 있습니다. 회사의 공고는 이 홈페이지에 올리고, 전산 장애가 있으면 전북일보에 게재합니다.</p>
       </div>
       <table class="info-table">
         <tbody>
@@ -84,12 +120,11 @@ const description = "팜어스 주식회사의 비전, 2025년 상호 변경, �
     </div>
   </section>
 
-  <section class="section band">
+  <section class="section band-tint">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Marks</p>
-          <h2>인증과 상표</h2>
+                    <h2 class="display">인증과 상표</h2>
           <p class="muted">기존 사이트에 공개되어 있던 상표등록증과 대회 자료입니다.</p>
         </div>
       </div>
@@ -111,8 +146,7 @@ const description = "팜어스 주식회사의 비전, 2025년 상호 변경, �
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Archive</p>
-            <h2>회사소개서</h2>
+                        <h2 class="display">회사소개서</h2>
             <p class="muted">한 장씩 넘겨 보세요. 화살표나 옆으로 밀어서 넘기고, 그림을 누르면 크게 볼 수 있습니다.</p>
           </div>
         </div>
@@ -120,4 +154,6 @@ const description = "팜어스 주식회사의 비전, 2025년 상호 변경, �
       </div>
     </section>
   )}
+
+  <Invite />
 </Base>

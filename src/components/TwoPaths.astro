@@ -1,0 +1,17 @@
+---
+// 회사소개서 6쪽의 그림: 두 사람의 길이 팜어스에서 만나 하나로 이어집니다.
+import profile from "../data/profile.json";
+const [a, b] = profile.people;
+---
+
+<div class="paths">
+  <div class="paths-from">
+    <p><strong>{a.name}</strong><span>{a.path}</span></p>
+    <p><strong>{b.name}</strong><span>{b.path}</span></p>
+  </div>
+  <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true" fill="none">
+    <path class="p-a" d="M0 40 H170 C300 40 300 100 430 100" vector-effect="non-scaling-stroke" />
+    <path class="p-b" d="M0 160 H170 C300 160 300 100 430 100 H600" vector-effect="non-scaling-stroke" />
+  </svg>
+  <p class="paths-to"><strong>팜어스</strong><span>사람 · 기술 · 시장을 연결합니다</span></p>
+</div>
