@@ -84,7 +84,7 @@ const description = "팜어스가 농업매니지먼트를 시작한 이유, 윤
         {history.map((year) => (
           <div>
             <dt>{year.year}</dt>
-            {year.items.map((item) => <dd>{item.month && <span>{item.month}</span>}{item.text}</dd>)}
+            {year.items.map((item) => <dd data-month>{item.month && <span>{item.month}</span>}{item.text}</dd>)}
           </div>
         ))}
       </dl>

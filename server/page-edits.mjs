@@ -57,6 +57,17 @@ export function sanitize(html) {
     .trim();
 }
 
+// 연혁 칸(data-month): 화면 편집에서 월의 서식이 사라져도 "10월 내용"을 <span>10월</span>내용 으로 맞춥니다.
+// 저장된 글은 그대로 두고, 페이지를 보낼 때만 바꿉니다.
+export function monthHtml(html) {
+  const sp = "(?:\\s|&nbsp;)*";
+  const m = String(html).match(new RegExp(`^${sp}(<span[^>]*>)?${sp}(\\d{1,2}월)${sp}(</span>)?${sp}([\\s\\S]*)$`));
+  if (!m || Boolean(m[3]) > Boolean(m[1])) return html;
+  let rest = m[4];
+  if (m[1] && !m[3]) rest = rest.replace("</span>", ""); // 내용까지 월 칸 안에 들어간 경우
+  return `<span>${m[2]}</span>${rest}`;
+}
+
 export async function loadEdits(db, path) {
   if (!db) return null;
   try {
@@ -137,7 +148,7 @@ export function applyEdits(response, edits, { editMode = false, path = "/" } = {
           el.removeAttribute("srcset");
           el.removeAttribute("sizes");
         } else {
-          el.setInnerContent(e.value, { html: true });
+          el.setInnerContent(el.hasAttribute("data-month") ? monthHtml(e.value) : e.value, { html: true });
         }
       }
       if (st) {
