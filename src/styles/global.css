@@ -2072,6 +2072,51 @@ details.faq-item summary {
   line-height: 1.9;
 }
 
+/* 발굴 → 상품화 → 검증 → 투자 · 사업화 */
+.stages {
+  counter-reset: stage;
+  list-style: none;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  word-break: keep-all;
+}
+
+.stages li {
+  counter-increment: stage;
+  position: relative;
+  border-top: 3px solid #7fd6a6;
+  padding: 1.4rem 1.6rem 0 0;
+}
+
+.stages li::before {
+  content: counter(stage);
+  font-weight: 750;
+  color: #7fd6a6;
+}
+
+.stages h3 {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.35rem;
+}
+
+.stages p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+@media (max-width: 720px) {
+  .stages {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .stages li {
+    padding-top: 0.9rem;
+  }
+}
+
 /* 사업 추진 구조 */
 .org {
   max-width: 60rem;
