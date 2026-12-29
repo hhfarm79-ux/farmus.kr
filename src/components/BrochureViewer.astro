@@ -14,10 +14,12 @@ interface Props {
   title?: string;
 }
 const { pages, title = "회사소개서" } = Astro.props;
+// 세로로 긴 소개서(A4)는 한 쪽이 화면 안에 들어오도록 폭을 줄입니다.
+const portrait = pages[0] ? pages[0].h > pages[0].w : false;
 const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
 ---
 
-<div class="bv" data-bv style={`--bv-ratio:${ratio}`} aria-roledescription="carousel" aria-label={title}>
+<div class:list={["bv", { "bv-portrait": portrait }]} data-bv style={`--bv-ratio:${ratio}`} aria-roledescription="carousel" aria-label={title}>
   <div class="bv-top">
     <span class="bv-count" aria-live="polite"><b data-bv-now>1</b> / {pages.length}</span>
     <div class="bv-tools">
@@ -65,6 +67,13 @@ const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
     width: 100%;
     max-width: 860px;
     margin-inline: auto;
+  }
+  .bv-portrait {
+    max-width: clamp(420px, calc((100svh - 230px) * 0.707), 720px);
+  }
+  .bv-portrait .bv-thumb,
+  .bv-portrait.is-full .bv-thumb {
+    width: 64px;
   }
   .bv-top {
     display: flex;
@@ -361,6 +370,30 @@ const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
     }
     .bv.is-full .bv-thumbs {
       display: none;
+    }
+  }
+
+  /* 세로 소개서: 화살표가 글을 가리지 않도록 PC는 종이 바깥, 휴대폰은 맨 아래에 둡니다 */
+  @media (min-width: 721px) {
+    .bv-portrait:not(.is-full) .bv-stage {
+      overflow: visible;
+    }
+    .bv-portrait:not(.is-full) .bv-page {
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .bv-portrait:not(.is-full) .bv-prev {
+      left: -68px;
+    }
+    .bv-portrait:not(.is-full) .bv-next {
+      right: -68px;
+    }
+  }
+  @media (max-width: 720px) {
+    .bv-portrait .bv-arrow {
+      top: auto;
+      bottom: 6px;
+      translate: none;
     }
   }
 
