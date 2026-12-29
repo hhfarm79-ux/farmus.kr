@@ -2231,7 +2231,12 @@ details.faq-item summary {
   word-break: keep-all;
 }
 
+.invite {
+  background: white;
+}
+
 .invite h2 {
+  color: var(--color-brand-dark);
   margin: 0 0 1.2rem;
   font-size: clamp(1.6rem, 4vw, 3rem);
   font-weight: 750;
@@ -2242,7 +2247,7 @@ details.faq-item summary {
 .invite p {
   margin: 0;
   font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--color-forest);
 }
 
 .invite .invite-lines {
@@ -2252,7 +2257,7 @@ details.faq-item summary {
 }
 
 .invite-lines a {
-  color: white;
+  color: var(--color-brand-dark);
   text-decoration: none;
 }
 
