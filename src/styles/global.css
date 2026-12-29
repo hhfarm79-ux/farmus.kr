@@ -2268,7 +2268,7 @@ details.faq-item summary {
 }
 
 .invite {
-  background: white;
+  background: var(--color-tint);
 }
 
 .invite h2 {
