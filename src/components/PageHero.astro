@@ -2,7 +2,7 @@
 interface Props {
   en: string;
   title: string;
-  lede: string;
+  lede?: string;
   titleClass?: string;
 }
 const { en, title, lede, titleClass } = Astro.props;
@@ -12,6 +12,6 @@ const { en, title, lede, titleClass } = Astro.props;
   <div class="wrap">
     <p class="eyebrow">{en}</p>
     <h1 class={titleClass}>{title}</h1>
-    <p class="lede">{lede}</p>
+    {lede && <p class="lede">{lede}</p>}
   </div>
 </header>
