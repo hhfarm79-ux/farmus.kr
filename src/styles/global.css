@@ -1616,6 +1616,28 @@ details.faq-item summary {
   align-items: flex-start;
 }
 
+/* 소통 화면의 유튜브 제목: 글씨는 「공지사항」과 같은 크기, 로고는 글씨 높이에 맞춤 */
+.yt-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-bottom: 1.4rem;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.yt-head svg {
+  flex: none;
+  width: auto;
+  height: 0.95em;
+}
+
+.yt-head h2 {
+  margin: 0;
+  font-size: 1em;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
 /* ------------------------------------------------------------------
    리뉴얼(회사소개서 디자인): 홈·회사소개·농업매니지먼트에서 쓰는 모양
    ------------------------------------------------------------------ */
