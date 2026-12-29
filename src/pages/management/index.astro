@@ -3,7 +3,6 @@ import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import Invite from "../../components/Invite.astro";
 import cases from "../../data/cases.json";
-import company from "../../data/company.json";
 import profile from "../../data/profile.json";
 
 // 사업 영역·추진 구조·경쟁력 글은 src/data/profile.json 에서 고칩니다.
@@ -91,14 +90,6 @@ const description = "농업 비즈니스 기획, 스마트농업, 상품개발�
           </a>
         ))}
       </div>
-      {company.looseProducts.length > 0 && (
-        <p class="cluster">
-          {company.looseProducts.map((product) => (
-            <span class="badge">{product.title}</span>
-          ))}
-          <span class="muted">주요 여섯 브랜드 밖에 남아 있는 상품 페이지입니다.</span>
-        </p>
-      )}
     </div>
   </section>
 

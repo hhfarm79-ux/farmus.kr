@@ -1,6 +1,6 @@
 ---
 // 홈·회사소개 첫 화면: 농부의 손 사진(손가락 끝부터 손목까지 전부 보임) + 큰 문장.
-// PC는 글과 사진이 나란히, 좁은 화면은 사진 아래에 글이 옵니다.
+// 사진은 화면 전체 폭, 글은 언제나 사진 아래에 옵니다.
 interface Props {
   lines: string[];
   text: string;
@@ -13,7 +13,7 @@ const { lines, text } = Astro.props;
     <img
       src="/media/home/farmus-hands-1400.webp"
       srcset="/media/home/farmus-hands-900.webp 900w, /media/home/farmus-hands-1400.webp 1400w, /media/home/farmus-hands-2400.webp 2400w"
-      sizes="(min-width: 901px) 58vw, 100vw"
+      sizes="100vw"
       width="2400"
       height="1696"
       alt="흙 묻은 농부의 두 손 위에 Discover a Story. Deliver a Value. 문구와 farmus 로고"
