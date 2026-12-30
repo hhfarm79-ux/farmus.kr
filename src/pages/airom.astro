@@ -1,0 +1,119 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import YouTube from "../components/YouTube.astro";
+import airom from "../data/airom.json";
+
+// 이 화면의 글과 링크는 src/data/airom.json 에서 고칩니다. 내용은 www.airom.co.kr 의 에어하우스 소개를 바탕으로 했습니다.
+const { site, quote, detail, what, steps, compare, uses, videos, visit } = airom;
+const description = "철골 기둥 없이 이중막과 공기압으로 서는 온실, 에어하우스. 에어하우스 전문기업 주식회사 에어롬(AIROM)을 소개합니다.";
+---
+
+<Base title="AIROM 에어하우스" description={description} image="/media/airom/airhouse-og.jpg">
+  <PageHero en="Airom" title={airom.title} lede={airom.lede} />
+
+  <div class="wrap">
+    <div class="cluster airom-links">
+      <a class="btn btn-solid" href={site} target="_blank" rel="noopener">에어롬 홈페이지 airom.co.kr ↗</a>
+      <a class="btn btn-line" href={quote} target="_blank" rel="noopener">시공·견적 안내 ↗</a>
+    </div>
+    <img
+      class="airom-photo"
+      src="/media/airom/airhouse-1920.webp"
+      srcset="/media/airom/airhouse-960.webp 960w, /media/airom/airhouse-1920.webp 1920w"
+      sizes="(max-width: 1152px) 100vw, 1120px"
+      width="1920"
+      height="1080"
+      alt="하늘에서 본 에어롬 에어하우스. 기둥 없이 둥글게 부푼 반투명 온실이 밭 사이에 서 있다."
+    />
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="duo">
+        <h2 class="display">{what.title}</h2>
+        <div class="copy"><p>{what.text}</p></div>
+      </div>
+      <ul class="area-grid airom-keys">
+        {what.items.map((item) => <li><h3>{item.name}</h3><p>{item.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section band-forest">
+    <div class="wrap">
+      <h2 class="display">{steps.title}</h2>
+      <p class="why-text">{steps.text}</p>
+      <ol class="stages">
+        {steps.items.map((item) => <li><h3>{item.name}</h3><p>{item.text}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="display">{compare.title}</h2>
+      <div class="airom-pair">
+        <figure>
+          <svg viewBox="40 90 400 150" role="img" aria-label="일반 철골 비닐하우스 단면: 가운데 기둥과 골조가 비닐을 받친다">
+            <g fill="none" stroke="#5c6a63" stroke-width="3">
+              <path d="M70 230A70 70 0 0 1 103.2 170.5A260 260 0 0 1 376.8 170.5A70 70 0 0 1 410 230M240 132V230" />
+              <path d="M110 166.4L240 172L370 166.4" stroke-width="1.8" />
+              <path d="M50 230H430" stroke-width="2" />
+            </g>
+          </svg>
+          <figcaption>일반 비닐하우스: 골조가 비닐을 받칩니다</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="40 90 400 150" role="img" aria-label="에어하우스 단면: 기둥 없이 공기압이 이중막을 밀어 올린다">
+            <path d="M70 230A95 95 0 0 1 90 171.7A190 190 0 0 1 390 171.7A95 95 0 0 1 410 230H396A81 81 0 0 0 378.9 180.3A176 176 0 0 0 101.1 180.3A81 81 0 0 0 84 230Z" fill="#bfe3cf" />
+            <g fill="none" stroke-linecap="round">
+              <path d="M70 230A95 95 0 0 1 90 171.7A190 190 0 0 1 390 171.7A95 95 0 0 1 410 230" stroke="#083528" stroke-width="4" />
+              <path d="M84 230A81 81 0 0 1 101.1 180.3A176 176 0 0 1 378.9 180.3A81 81 0 0 1 396 230" stroke="#009850" stroke-width="3" />
+              <path d="M170 208V168M163 175L170 168L177 175M240 208V160M233 167L240 160L247 167M310 208V168M303 175L310 168L317 175" stroke="#009850" stroke-width="2" />
+              <path d="M50 230H430" stroke="#083528" stroke-width="2" />
+            </g>
+          </svg>
+          <figcaption>에어하우스: 공기압이 이중막을 받칩니다</figcaption>
+        </figure>
+      </div>
+      <table class="airom-table">
+        <thead><tr><th scope="col">구분</th><th scope="col">일반 비닐하우스</th><th scope="col">에어하우스</th></tr></thead>
+        <tbody>
+          {compare.rows.map((row) => <tr><th scope="row">{row.name}</th><td>{row.old}</td><td>{row.air}</td></tr>)}
+        </tbody>
+      </table>
+      <p class="muted airom-note">{compare.note}</p>
+    </div>
+  </section>
+
+  <section class="section band-tint">
+    <div class="wrap duo">
+      <h2 class="display">{uses.title}</h2>
+      <dl class="strengths">
+        {uses.items.map((item) => <div><dt>{item.name}</dt><dd>{item.text}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2 class="display">영상으로 보는 에어하우스</h2></div>
+      <div class="cards cards-2">
+        {videos.map((video) => <YouTube id={video.id} title={video.title} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band-tint">
+    <div class="wrap airom-visit">
+      <a href={site} target="_blank" rel="noopener"><img src="/media/airom/airom-logo.svg" width="1024" height="180" alt="AIROM 에어롬 홈페이지" /></a>
+      <h2 class="display">{visit.title}</h2>
+      <p>{visit.text}</p>
+      <div class="cluster">
+        <a class="btn btn-solid" href={site} target="_blank" rel="noopener">에어롬 홈페이지 airom.co.kr ↗</a>
+        <a class="btn btn-line" href={detail} target="_blank" rel="noopener">에어하우스 자세히 ↗</a>
+      </div>
+    </div>
+  </section>
+</Base>
