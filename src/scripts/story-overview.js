@@ -138,7 +138,7 @@ function apply(conf) {
     items.sort((a, b) => pos(a) - pos(b));
     // 크기를 지키는 줄은 칸 수(가로 영상 3칸)로, 나머지는 개수로 자릅니다.
     const line = strip.classList.contains("keep-size")
-      ? fitLine(items.map((el) => ({ wide: el.classList.contains("wide"), pinned: pins.includes(el.dataset.id) })), SHOW)
+      ? fitLine(items.map((el) => ({ ratio: ratioName(el), pinned: pins.includes(el.dataset.id) })), SHOW)
       : null;
     items.forEach((el, i) => {
       const pinned = pins.includes(el.dataset.id);
@@ -152,9 +152,10 @@ function apply(conf) {
 }
 
 const RATIO = { wide: 16 / 9, tall: 9 / 16, square: 1 };
+const ratioName = (el) => ["wide", "tall", "square"].find((r) => el.classList.contains(r));
 function fitStrip(strip) {
   const shown = itemsOf(strip).filter((el) => !el.hidden).slice(0, SHOW);
-  const sum = shown.reduce((acc, el) => acc + (RATIO[["wide", "tall", "square"].find((r) => el.classList.contains(r))] || 1), 0);
+  const sum = shown.reduce((acc, el) => acc + (RATIO[ratioName(el)] || 1), 0);
   strip.style.setProperty("--n", String(Math.max(shown.length, 1)));
   strip.style.setProperty("--sum", String(sum || 9 / 16));
 }

@@ -28,7 +28,7 @@ export interface StoryRow {
   labelClass?: string;
   /** 제목 앞에 붙일 로고 */
   logo?: "youtube";
-  /** 가로 영상이 섞여도 세로 영상 크기를 줄이지 않습니다(한 줄 = 세로 5칸, 가로는 3칸). */
+  /** 가로 영상이 섞여도 세로 영상 크기를 줄이지 않습니다(한 줄 = 세로 5칸, 가로는 3칸, 정사각 사진은 2칸). */
   keepSize?: boolean;
   /** 관리자 글(D1)에서 읽어 올 게시판 */
   live?: { board: string; category?: string; mode: "replace" | "merge"; order?: "asc" };
@@ -104,6 +104,7 @@ export function storyRows(): StoryRow[] {
       label: "청년여수영농조합법인",
       en: "NEXT YEOSU AGRO",
       labelClass: "yeosu-name",
+      keepSize: true,
       href: "/story/yeosu",
       desc: "청년여수영농조합법인과 함께한 영상과 소식입니다.",
       live: { board: "story", category: "yeosu", mode: "merge" },

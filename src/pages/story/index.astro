@@ -10,7 +10,7 @@ import { fitLine } from "../../lib/youtube";
 const description = "팜어스 농업매니지먼트, AIROM, ORGANIC STORY, 청년여수영농조합법인, Farm & Farmers. 팜어스의 이야기입니다.";
 const rows = storyRows().map((row) => ({
   ...row,
-  line: row.keepSize ? fitLine(row.items.map((item) => ({ wide: item.ratio === "wide" })), SHOW) : null,
+  line: row.keepSize ? fitLine(row.items, SHOW) : null,
 }));
 const thumb = (id: string, ratio: string) =>
   ratio === "tall" ? `https://i.ytimg.com/vi/${id}/oar2.jpg` : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;

@@ -68,11 +68,11 @@ export const cardKey = (videos: LatestVideo[]) => videos.map((v) => `${v.id}:${i
  * 한 줄에 보일 순서 번호. 앞에서부터 채우고, 남은 칸보다 넓은 것은 건너뜁니다.
  * 고정한 것(pinned)은 칸이 넘쳐도 반드시 보입니다.
  */
-export function fitLine(items: { wide: boolean; pinned?: boolean }[], slots: number) {
+export function fitLine(items: { ratio: string; pinned?: boolean }[], slots: number) {
   const shown: number[] = [];
   let left = slots;
   items.forEach((item, i) => {
-    const need = item.wide ? 3 : 1;
+    const need = item.ratio === "wide" ? 3 : item.ratio === "square" ? 2 : 1;
     if (!item.pinned && need > left) return;
     shown.push(i);
     left -= need;
