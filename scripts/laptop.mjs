@@ -98,7 +98,7 @@ function saveCopy() {
 }
 
 async function checkLive() {
-  for (const path of ["/", "/about/", "/management/", "/community/", "/api/youtube"]) {
+  for (const path of ["/", "/about/", "/management/", "/airom/", "/community/", "/api/youtube"]) {
     const res = await fetch(SITE + path, { signal: AbortSignal.timeout(20000) }).catch(() => null);
     console.log(`  ${res?.status === 200 ? "정상" : "확인 필요"}  ${path}`);
   }

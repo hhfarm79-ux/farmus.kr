@@ -21,6 +21,7 @@ export const sns = [
 export const nav = [
   { href: "/about", en: "ABOUT", ko: "회사소개" },
   { href: "/management", en: "MANAGEMENT", ko: "농업매니지먼트" },
+  { href: "/airom", en: "AIROM", ko: "에어롬" },
   { href: "/brand", en: "BRAND", ko: "브랜드" },
   { href: "/story", en: "STORY", ko: "이야기" },
   { href: "/community", en: "COMMUNITY", ko: "소통" },

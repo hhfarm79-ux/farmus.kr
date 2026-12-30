@@ -2425,3 +2425,105 @@ details.faq-item summary {
     display: none;
   }
 }
+
+/* AIROM(에어하우스) 화면 */
+.airom-links {
+  margin-top: 0;
+}
+
+.airom-photo {
+  display: block;
+  width: 100%;
+  margin-top: 2rem;
+  border-radius: 18px;
+}
+
+.airom-keys {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.airom-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 2rem 0;
+}
+
+.airom-pair figure {
+  margin: 0;
+}
+
+.airom-pair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.airom-pair figcaption {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.airom-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border-top: 2px solid var(--color-forest);
+  word-break: keep-all;
+}
+
+.airom-table th,
+.airom-table td {
+  padding: 1rem 1rem 1rem 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.airom-table th:first-child {
+  width: 22%;
+}
+
+.airom-table td:nth-child(2) {
+  color: var(--color-muted);
+}
+
+.airom-table td:last-child {
+  font-weight: 650;
+  color: var(--color-brand-dark);
+}
+
+.airom-note {
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+  word-break: keep-all;
+}
+
+.airom-visit img {
+  width: 180px;
+  margin-bottom: 1.4rem;
+}
+
+.airom-visit p {
+  max-width: 42rem;
+  margin: 0.8rem 0 0;
+  word-break: keep-all;
+}
+
+@media (max-width: 720px) {
+  .airom-pair {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+
+  .airom-table {
+    font-size: 0.92rem;
+  }
+
+  .airom-table th,
+  .airom-table td {
+    padding: 0.8rem 0.6rem 0.8rem 0;
+  }
+}

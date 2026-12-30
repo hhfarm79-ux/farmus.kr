@@ -4,6 +4,7 @@ import { VISIT_SCRIPT } from "./visits.mjs";
 const NAV = [
   ["/about", "ABOUT"],
   ["/management", "MANAGEMENT"],
+  ["/airom", "AIROM"],
   ["/brand", "BRAND"],
   ["/story", "STORY"],
   ["/community", "COMMUNITY"],
