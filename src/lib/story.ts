@@ -58,6 +58,8 @@ const ytItem = (v: LatestVideo): StoryItem => ({
 });
 
 export const YEOSU_RE = /청년여수/;
+/** 에어롬 영상. 화면 스크립트가 글자만 받아 쓰므로 i 표시 대신 대소문자를 모두 적습니다. */
+export const AIROM_RE = /[Aa][Ii][Rr][Oo][Mm]|에어롬|에어하우스/;
 
 export function storyRows(): StoryRow[] {
   const latest = fixShorts(youtube as LatestVideo[]);
@@ -71,6 +73,14 @@ export function storyRows(): StoryRow[] {
       desc: "유튜브 채널의 최근 영상입니다.",
       youtube: "",
       items: latest.slice(0, CANDIDATES).map(ytItem),
+    },
+    {
+      key: "airom",
+      label: "AIROM",
+      href: "/story/airom",
+      desc: "에어롬과 에어하우스 영상입니다.",
+      youtube: AIROM_RE.source,
+      items: latest.filter((v) => AIROM_RE.test(v.title)).slice(0, CANDIDATES).map(ytItem),
     },
     {
       key: "organic",

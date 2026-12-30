@@ -22,8 +22,8 @@ const FEED_URLS = [FEED_URL, `https://www.youtube.com/feeds/videos.xml?playlist_
 const PAGE_SIZE = 50; // Data API 한 번에 받는 최대 개수. 15개든 50개든 할당량은 같습니다.
 const ARCHIVE_PAGES = 20; // 채널 전체를 훑을 때 최대 쪽수 (영상 1,000개)
 const ARCHIVE_INTERVAL_MS = 60 * 60 * 1000;
-/** 화면에서 제목으로 골라 보여 주는 영상. 아무리 오래돼도 목록에 남깁니다 (src/lib/story.ts 의 YEOSU_RE 와 같은 말). */
-const KEEP_RE = /청년여수/;
+/** 화면에서 제목으로 골라 보여 주는 영상. 아무리 오래돼도 목록에 남깁니다 (src/lib/story.ts 의 YEOSU_RE, AIROM_RE 와 같은 말). */
+const KEEP_RE = /청년여수|[Aa][Ii][Rr][Oo][Mm]|에어롬|에어하우스/;
 // 2026-12-23: 새 영상이 다른 사이트보다 늦게 붙던 문제. 예전엔 15분 예약 + 가장자리 5분 보관이라 최대 20분 늦었습니다.
 // 지금은 1분 예약 + 가장자리 1분 보관이라 새 영상은 보통 2분 안에 화면에 붙습니다.
 // Data API 할당량: 1번에 2(목록 1 + 상세 1) × 하루 1,440번 = 2,880, 채널 전체 훑기는 한 시간에 쪽마다 2. 무료 10,000.
@@ -99,7 +99,7 @@ export function parseFeed(xml) {
 /**
  * 최근 목록 뒤에 보관해 둔 지난 영상을 붙입니다. 순수 함수(테스트용).
  * - 최근 목록의 기간 안인데 최근 목록에 없는 영상은 채널에서 지웠거나 비공개로 바꾼 것이므로 뺍니다.
- * - 전체는 최근 PAGE_SIZE개까지, 청년여수 영상(KEEP_RE)은 개수와 관계없이 모두 남깁니다.
+ * - 전체는 최근 PAGE_SIZE개까지, 청년여수·에어롬 영상(KEEP_RE)은 개수와 관계없이 모두 남깁니다.
  */
 export function mergeVideos(recent, archive = []) {
   if (!recent.length) return archive;

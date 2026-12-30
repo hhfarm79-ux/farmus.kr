@@ -6,22 +6,23 @@ import { fillRows, fixShorts, isWide } from "../lib/youtube";
 interface Props {
   /** 몇 줄로 보일지 (한 줄 = 쇼츠 5칸) */
   rows?: number;
+  /** 한 줄의 칸 수. 가로 영상이 대부분인 목록은 6으로 하면 한 줄에 2개씩 놓입니다. */
+  slots?: 5 | 6;
   /** 제목으로 거르기(정규식). 비우면 전부 */
   match?: string;
   /** 영상이 하나도 없을 때 보일 글 */
   emptyText?: string;
 }
-const { rows = 1, match = "", emptyText = "" } = Astro.props;
+const { rows = 1, slots = 5, match = "", emptyText = "" } = Astro.props;
 
 // 빌드 때 받아 둔 목록으로 먼저 그리고, 페이지가 열리면 /api/youtube 로 최신 목록을 다시 받아
 // 새 영상(쇼츠 포함)이 있으면 그 자리에서 바꿉니다. 그래서 사이트를 다시 올리지 않아도 됩니다.
-const slots = 5;
 const all = fixShorts(youtube);
 const source = match ? all.filter((video) => new RegExp(match).test(video.title)) : all;
 const picked = fillRows(source, slots, rows);
 ---
 
-<div class="shorts-grid" data-yt-live={slots} data-yt-rows={rows} data-yt-match={match}>
+<div class:list={["shorts-grid", slots === 6 && "cols-6"]} data-yt-live={slots} data-yt-rows={rows} data-yt-match={match}>
   {picked.map((video) => <YouTube variant={isWide(video) ? "landscape" : "short"} id={video.id} title={video.title} date={video.published} />)}
 </div>
 {emptyText && <p class="muted" data-yt-empty hidden={picked.length > 0}>{emptyText}</p>}

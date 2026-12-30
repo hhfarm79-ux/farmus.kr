@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import StoryNav from "../../components/StoryNav.astro";
+import YouTubeLatest from "../../components/YouTubeLatest.astro";
+import { AIROM_RE } from "../../lib/story";
+
+const description = "팜어스가 전하는 에어롬(AIROM)과 에어하우스 영상입니다.";
+---
+
+<Base title="AIROM 영상" description={description}>
+  <PageHero
+    en="AIROM"
+    title="영상으로 보는 에어하우스"
+    lede="에어롬과 에어하우스의 영상을 모았습니다."
+  />
+  <StoryNav />
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <YouTubeLatest rows={4} slots={6} match={AIROM_RE.source} emptyText="최근 영상이 아직 없습니다." />
+      <p><a class="more" href="/airom">AIROM 소개 보기</a></p>
+    </div>
+  </section>
+</Base>

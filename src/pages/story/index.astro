@@ -7,7 +7,7 @@ import organic from "../../data/organic.json";
 import { storyRows, SHOW } from "../../lib/story";
 import { fitLine } from "../../lib/youtube";
 
-const description = "팜어스 농업매니지먼트, ORGANIC STORY, 청년여수영농조합법인, Farm & Farmers. 팜어스의 이야기입니다.";
+const description = "팜어스 농업매니지먼트, AIROM, ORGANIC STORY, 청년여수영농조합법인, Farm & Farmers. 팜어스의 이야기입니다.";
 const rows = storyRows().map((row) => ({
   ...row,
   line: row.keepSize ? fitLine(row.items.map((item) => ({ wide: item.ratio === "wide" })), SHOW) : null,

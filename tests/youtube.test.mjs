@@ -115,3 +115,9 @@ test("전체 훑기가 중간에 실패하면 최근 목록은 그대로 내보�
   assert.equal((await refreshVideos(env)).videos.length, 50);
   assert.equal(env.DB.rows.youtube_archive, undefined);
 });
+
+test("지난 에어롬 영상도 밀려나지 않는다", () => {
+  const recent = Array.from({ length: 50 }, (_, i) => vid(200 - i));
+  const merged = mergeVideos(recent, [vid(100, "에어하우스 시공과정 by AIROM"), vid(99)]);
+  assert.deepEqual(merged.slice(50).map((v) => v.id), ["v100"]);
+});
