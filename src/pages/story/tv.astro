@@ -2,22 +2,26 @@
 import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import StoryNav from "../../components/StoryNav.astro";
+import BrandGrid from "../../components/BrandGrid.astro";
 import YouTubeLatest from "../../components/YouTubeLatest.astro";
 
-const description = "팜어스 유튜브 채널의 최근 영상입니다.";
+const description = "팜어스 유튜브의 최근 영상과 팜어스의 브랜드입니다.";
 ---
 
 <Base title="팜어스 농업매니지먼트 영상" description={description}>
   <PageHero
     en="팜어스 농업매니지먼트"
     title="영상으로 보는 농사와 브랜드"
-    lede="팜어스 유튜브 채널의 최근 영상입니다. 채널 주소는 youtube.com/@farmuskr 입니다."
+    lede="위는 유튜브 채널의 최근 영상이고, 아래는 팜어스의 브랜드입니다. 채널 주소는 youtube.com/@farmuskr 입니다."
   />
   <StoryNav />
   <section class="section" style="padding-top:0">
     <div class="wrap">
       <h2>최근 영상</h2>
       <YouTubeLatest rows={3} />
+      <div style="margin-top:2.6rem">
+        <BrandGrid />
+      </div>
     </div>
   </section>
 </Base>
