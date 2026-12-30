@@ -17,15 +17,22 @@ const description = "철골 기둥 없이 이중막과 공기압으로 서는 �
       <a class="btn btn-solid" href={site} target="_blank" rel="noopener">에어롬 홈페이지 airom.co.kr ↗</a>
       <a class="btn btn-line" href={quote} target="_blank" rel="noopener">시공·견적 안내 ↗</a>
     </div>
-    <img
+    {/* 에어롬 홈페이지 첫 화면의 드론 영상. 소리 없이 자동으로 반복 재생하고, 휴대폰은 작은 파일을 받습니다. */}
+    <video
       class="airom-photo"
-      src="/media/airom/airhouse-1920.webp"
-      srcset="/media/airom/airhouse-960.webp 960w, /media/airom/airhouse-1920.webp 1920w"
-      sizes="(max-width: 1152px) 100vw, 1120px"
+      poster="/media/airom/airhouse-1920.webp"
       width="1920"
       height="1080"
-      alt="하늘에서 본 에어롬 에어하우스. 기둥 없이 둥글게 부푼 반투명 온실이 밭 사이에 서 있다."
-    />
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-label="하늘에서 본 에어롬 에어하우스. 기둥 없이 둥글게 부푼 반투명 온실이 밭 사이에 서 있다."
+    >
+      <source src="/video/airhouse-1080.mp4" type="video/mp4" media="(min-width: 768px)" />
+      <source src="/video/airhouse-540.mp4" type="video/mp4" />
+    </video>
   </div>
 
   <section class="section">

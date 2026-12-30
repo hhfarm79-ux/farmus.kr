@@ -2462,6 +2462,9 @@ details.faq-item summary {
 .airom-photo {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   margin-top: 2rem;
   border-radius: 18px;
 }

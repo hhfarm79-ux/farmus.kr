@@ -8,6 +8,7 @@ import { renderPostPage } from "../server/post-page.mjs";
 import { readSession } from "../server/auth.mjs";
 import { applyEdits, editLoginPage, loadEdits, pagePath } from "../server/page-edits.mjs";
 import { pruneVisits, statsPage } from "../server/visits.mjs";
+import { withRange } from "../server/video-range.mjs";
 
 const NO_EDIT = /^\/(?:admin|edit-kit|_astro|media)(?:\/|$)/;
 
@@ -61,6 +62,7 @@ export default {
     if ((path === "/edit" || path.startsWith("/edit/")) && request.method === "GET") {
       return editPage(request, env, path);
     }
+    if (path.startsWith("/video/")) return withRange(request, await env.ASSETS.fetch(request));
     if (request.method !== "GET" || NO_EDIT.test(path)) return env.ASSETS.fetch(request);
     // 고친 내용이 바뀌어도 브라우저가 옛 페이지(304)를 쓰지 않도록 조건부 요청 머리글은 뺍니다.
     const headers = new Headers(request.headers);
