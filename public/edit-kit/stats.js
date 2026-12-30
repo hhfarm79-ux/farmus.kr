@@ -4,6 +4,16 @@
   const $ = (s) => document.querySelector(s);
   const fmt = (n) => Number(n || 0).toLocaleString("ko-KR");
   const DEVICES = { mobile: "휴대폰", pc: "PC", tablet: "태블릿" };
+  const regions = new Intl.DisplayNames(["ko"], { type: "region" });
+  const countryName = (code) => {
+    if (code === "XX") return "알 수 없음";
+    if (code === "T1") return "토르(익명 접속)";
+    try {
+      return regions.of(code) || code;
+    } catch {
+      return code;
+    }
+  };
   const METRIC = { visitors: ["방문자", "명"], views: ["조회수", "회"] };
   const SOURCES = [
     [/(^|\.)search\.naver\.com$/, "네이버 검색"],
@@ -200,6 +210,10 @@
     for (const r of data.refs) refs.set(sourceName(r.ref), (refs.get(sourceName(r.ref)) || 0) + r.views);
     bars("#refs", [...refs].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 12), "회");
     bars("#devices", data.devices.map((d) => ({ name: DEVICES[d.device] || d.device, value: d.visitors })), "명");
+    bars("#countries", data.countries.map((c) => ({ name: countryName(c.country), value: c.visitors })), "명");
+    // 국가는 방문 기록보다 늦게 모으기 시작했습니다. 그 전 방문은 국가를 알 수 없습니다.
+    $("#country-note").textContent =
+      data.countrySince && data.countrySince > data.since && data.countrySince > data.from ? `${label(data.countrySince)}부터 모은 기록이에요.` : "";
     const time = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
     table("#recent", ["시각", "페이지", "들어온 경로", "기기"], data.recent.map((r) => [time.format(r.at), pageLink(r), sourceName(r.ref), DEVICES[r.device] || r.device]));
   }
