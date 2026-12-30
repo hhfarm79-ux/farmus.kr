@@ -3,9 +3,11 @@ interface Props {
   id: string;
   title: string;
   date?: string;
+  /** false: 영상 아래 제목을 쓰지 않습니다(화면 읽기 프로그램에는 제목을 알려 줍니다) */
+  caption?: boolean;
   variant?: "wide" | "short" | "landscape";
 }
-const { id, title, date = "", variant = "wide" } = Astro.props;
+const { id, title, date = "", variant = "wide", caption = true } = Astro.props;
 // short: 쇼츠(9:16) 카드, landscape: 쇼츠 목록 안의 가로(16:9) 영상(쇼츠 3칸 넓이), wide: 일반 16:9 영상
 const thumb = variant === "short"
   ? `https://i.ytimg.com/vi/${id}/oar2.jpg`
@@ -21,7 +23,7 @@ const dateLabel = date ? date.replaceAll("-", ".") : "";
     <img src={thumb} data-fallback={fallback} alt="" width="405" height="720" loading="lazy" />
     <span class="yt-play" aria-hidden="true"></span>
   </button>
-  <figcaption>{title}</figcaption>
+  {caption && <figcaption>{title}</figcaption>}
   {dateLabel && <span class="yt-date">{dateLabel}</span>}
 </figure>
 
