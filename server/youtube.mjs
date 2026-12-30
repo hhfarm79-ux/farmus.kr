@@ -11,20 +11,26 @@
  * 2. 받는 순서: YouTube Data API(YOUTUBE_API_KEY 비밀이 있으면) → RSS(채널) → RSS(업로드 재생목록). 한 곳이 막혀도 다음으로 넘어갑니다.
  * 3. /api/youtube 는 D1에 저장된 "마지막으로 성공한 목록"을 돌려줍니다. 유튜브가 잠깐 막혀도 화면은 최신 목록을 유지합니다.
  * 4. 저장된 목록이 오래됐으면(3분 이상, 예약 작업이 멈춘 경우) 방문 때도 한 번 더 새로 받습니다.
- * 5. 응답 머리글 x-youtube-updated / x-youtube-source / x-youtube-error 로 언제·어디서 받았는지 확인할 수 있습니다.
+ * 5. 한 시간에 한 번 채널 전체를 훑어 D1(youtube_archive)에 따로 보관하고, 최근 목록 뒤에 붙여 내보냅니다.
+ *    2026-12-30: 최근 15개만 받아서, 새 영상이 올라올 때마다 청년여수 영상이 화면에서 밀려나던 문제를 고쳤습니다.
+ * 6. 응답 머리글 x-youtube-updated / x-youtube-source / x-youtube-error 로 언제·어디서 받았는지 확인할 수 있습니다.
  */
 export const CHANNEL_ID = "UCR1hyY0qsjYuBlv8gH3cf6w";
 const UPLOADS_PLAYLIST = `UU${CHANNEL_ID.slice(2)}`;
 export const FEED_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
 const FEED_URLS = [FEED_URL, `https://www.youtube.com/feeds/videos.xml?playlist_id=${UPLOADS_PLAYLIST}`];
-const MAX_VIDEOS = 15;
+const PAGE_SIZE = 50; // Data API 한 번에 받는 최대 개수. 15개든 50개든 할당량은 같습니다.
+const ARCHIVE_PAGES = 20; // 채널 전체를 훑을 때 최대 쪽수 (영상 1,000개)
+const ARCHIVE_INTERVAL_MS = 60 * 60 * 1000;
+/** 화면에서 제목으로 골라 보여 주는 영상. 아무리 오래돼도 목록에 남깁니다 (src/lib/story.ts 의 YEOSU_RE 와 같은 말). */
+const KEEP_RE = /청년여수/;
 // 2026-12-23: 새 영상이 다른 사이트보다 늦게 붙던 문제. 예전엔 15분 예약 + 가장자리 5분 보관이라 최대 20분 늦었습니다.
 // 지금은 1분 예약 + 가장자리 1분 보관이라 새 영상은 보통 2분 안에 화면에 붙습니다.
-// Data API 할당량: 1번에 2(목록 1 + 상세 1) × 하루 1,440번 = 2,880 / 무료 10,000.
+// Data API 할당량: 1번에 2(목록 1 + 상세 1) × 하루 1,440번 = 2,880, 채널 전체 훑기는 한 시간에 쪽마다 2. 무료 10,000.
 const EDGE_CACHE_SECONDS = 60;
 const STALE_MS = 3 * 60 * 1000;
 const RSS_ONLY_INTERVAL_MS = 10 * 60 * 1000;
-const CACHE_VERSION = "2";
+const CACHE_VERSION = "3";
 const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 
@@ -87,7 +93,22 @@ export function parseFeed(xml) {
     const { short, by } = classify({ link });
     videos.push({ id, title: unescape(title), published, short, by });
   }
-  return videos.slice(0, MAX_VIDEOS);
+  return videos;
+}
+
+/**
+ * 최근 목록 뒤에 보관해 둔 지난 영상을 붙입니다. 순수 함수(테스트용).
+ * - 최근 목록의 기간 안인데 최근 목록에 없는 영상은 채널에서 지웠거나 비공개로 바꾼 것이므로 뺍니다.
+ * - 전체는 최근 PAGE_SIZE개까지, 청년여수 영상(KEEP_RE)은 개수와 관계없이 모두 남깁니다.
+ */
+export function mergeVideos(recent, archive = []) {
+  if (!recent.length) return archive;
+  const ids = new Set(recent.map((v) => v.id));
+  const oldest = recent.reduce((min, v) => (v.published < min ? v.published : min), recent[0].published);
+  const older = archive.filter((v) => !ids.has(v.id) && v.published <= oldest);
+  return [...recent, ...older]
+    .sort((a, b) => b.published.localeCompare(a.published))
+    .filter((v, i) => i < PAGE_SIZE || KEEP_RE.test(v.title));
 }
 
 async function fetchWithTimeout(url, init = {}, ms = 8000) {
@@ -125,17 +146,21 @@ function seconds(duration = "") {
   return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
 }
 
-async function fromDataApi(key) {
+/** 업로드 목록 한 쪽(최대 50개). 돌려주는 값: { videos, next } */
+async function apiPage(key, pageToken = "") {
   const api = "https://www.googleapis.com/youtube/v3";
-  const list = await fetchWithTimeout(`${api}/playlistItems?part=snippet&maxResults=${MAX_VIDEOS}&playlistId=${UPLOADS_PLAYLIST}&key=${encodeURIComponent(key)}`);
+  const list = await fetchWithTimeout(
+    `${api}/playlistItems?part=snippet&maxResults=${PAGE_SIZE}&playlistId=${UPLOADS_PLAYLIST}&key=${encodeURIComponent(key)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`,
+  );
   if (!list.ok) throw new Error(`api ${list.status}`);
-  const items = (await list.json()).items || [];
+  const page = await list.json();
+  const items = page.items || [];
   const ids = items.map((it) => it.snippet?.resourceId?.videoId).filter(Boolean);
   if (!ids.length) throw new Error("api empty");
   // player + maxWidth 를 주면 embedWidth/embedHeight 가 영상의 실제 가로세로 비율로 옵니다.
   const [detail, rss] = await Promise.all([
     fetchWithTimeout(`${api}/videos?part=contentDetails,snippet,player&maxWidth=400&id=${ids.join(",")}&key=${encodeURIComponent(key)}`),
-    fromRss(FEED_URL).catch(() => []),
+    pageToken ? [] : fromRss(FEED_URL).catch(() => []), // RSS에는 최근 15개만 있습니다.
   ]);
   const info = new Map(detail.ok ? ((await detail.json()).items || []).map((v) => [v.id, v]) : []);
   const links = new Map(rss.map((v) => [v.id, v.short ? `/shorts/${v.id}` : `watch?v=${v.id}`]));
@@ -152,7 +177,22 @@ async function fromDataApi(key) {
     const published = (v?.snippet?.publishedAt || it.contentDetails?.videoPublishedAt || it.snippet?.publishedAt || "").slice(0, 10);
     return { id, title: v?.snippet?.title || it.snippet.title, published, short, by };
   });
-  return videos.filter(Boolean).sort((a, b) => b.published.localeCompare(a.published));
+  return { videos: videos.filter(Boolean).sort((a, b) => b.published.localeCompare(a.published)), next: page.nextPageToken || "" };
+}
+
+const fromDataApi = async (key) => (await apiPage(key)).videos;
+
+/** 채널에 올라온 영상 전체. 한 쪽이라도 실패하면 던져서, 일부만 받은 목록을 저장하지 않습니다. */
+export async function fetchAllVideos(key) {
+  const all = [];
+  let token = "";
+  for (let i = 0; i < ARCHIVE_PAGES; i++) {
+    const { videos, next } = await apiPage(key, token);
+    all.push(...videos.map(({ by: _, ...v }) => v));
+    if (!next) break;
+    token = next;
+  }
+  return all;
 }
 
 /** 여러 경로를 차례로 시도해서 최신 목록을 받습니다. 모두 실패하면 이유를 모아 던집니다. */
@@ -196,6 +236,35 @@ export async function readStored(db) {
   }
 }
 
+async function readArchive(db) {
+  if (!db) return null;
+  try {
+    await db.prepare("CREATE TABLE IF NOT EXISTS youtube_archive (id INTEGER PRIMARY KEY CHECK (id = 1), videos TEXT NOT NULL, scanned_at INTEGER NOT NULL)").run();
+    const row = await db.prepare("SELECT videos, scanned_at FROM youtube_archive WHERE id = 1").first();
+    return row ? { videos: JSON.parse(row.videos), scannedAt: row.scanned_at } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 지난 영상 보관 목록. 한 시간이 지났으면 새로 훑고, 실패하면 이전 보관 목록을 그대로 씁니다. */
+async function loadArchive(env) {
+  const stored = await readArchive(env.DB);
+  const fresh = stored && Date.now() - stored.scannedAt < ARCHIVE_INTERVAL_MS;
+  if (!env.DB || !env.YOUTUBE_API_KEY || fresh) return stored?.videos || [];
+  try {
+    const videos = await fetchAllVideos(env.YOUTUBE_API_KEY);
+    await env.DB
+      .prepare("INSERT INTO youtube_archive (id, videos, scanned_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET videos = excluded.videos, scanned_at = excluded.scanned_at")
+      .bind(JSON.stringify(videos), Date.now())
+      .run();
+    return videos;
+  } catch (error) {
+    console.error("youtube archive failed:", error?.message || error);
+    return stored?.videos || [];
+  }
+}
+
 /** 예약 작업이 이번에 새로 받을지. API 키가 있으면 매번, RSS만 쓰면 10분에 한 번. */
 export async function shouldRefresh(env = {}, now = Date.now()) {
   if (env.YOUTUBE_API_KEY) return true;
@@ -210,7 +279,8 @@ export async function shouldRefresh(env = {}, now = Date.now()) {
 export async function refreshVideos(env = {}) {
   const db = env.DB;
   try {
-    const { videos, source, warning } = await fetchLatestVideos(env);
+    const { videos: recent, source, warning } = await fetchLatestVideos(env);
+    const videos = mergeVideos(recent, await loadArchive(env));
     if (db) {
       await ensureTable(db);
       await db

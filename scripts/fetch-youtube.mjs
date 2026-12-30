@@ -5,12 +5,15 @@
  */
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fetchLatestVideos } from "../server/youtube.mjs";
+import { fetchLatestVideos, mergeVideos } from "../server/youtube.mjs";
 
 const file = path.resolve(import.meta.dirname, "../src/data/youtube.json");
 
 try {
-  const { videos } = await fetchLatestVideos(process.env);
+  const { videos: recent } = await fetchLatestVideos(process.env);
+  // API 키가 없으면 최근 15개만 오므로, 전에 받아 둔 지난 영상을 뒤에 이어 붙입니다.
+  const before = await readFile(file, "utf8").then(JSON.parse).catch(() => []);
+  const videos = mergeVideos(recent, before);
   await writeFile(file, JSON.stringify(videos, null, 2) + "\n");
   console.log(`youtube: ${videos.length} videos`);
 } catch (error) {
