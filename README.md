@@ -143,10 +143,10 @@ GitHub 저장소 → **Settings → Secrets and variables → Actions** 에 넣�
 
 ### 📊 방문 통계 (/edit/stats)
 
-편집 화면 도구 막대의 **[📊 방문 통계]** 또는 https://www.farmus.kr/edit/stats 에서 봅니다. 오늘·어제 방문자, 기간별(7일·30일·90일·1년) 방문자와 조회수, 많이 본 페이지, 들어온 경로, 기기, 최근 방문 50건이 나옵니다.
+편집 화면 도구 막대의 **[📊 방문 통계]** 또는 https://www.farmus.kr/edit/stats 에서 봅니다. 오늘·어제 방문자, 기간별(7일·30일·90일·1년) 방문자와 조회수, 많이 본 페이지, 들어온 경로, 기기, 접속 국가, 최근 방문 50건이 나옵니다.
 
 - 방문자는 하루에 한 사람을 1명으로 셉니다. 검색 로봇, 관리자로 로그인한 브라우저, 미리보기 주소(`*.workers.dev`)는 세지 않습니다.
-- 쿠키를 쓰지 않고 IP 주소도 저장하지 않습니다. 기록은 D1 `visits` 표(`migrations/0006_visits.sql`, 없으면 첫 방문 때 자동으로 만듦)에 400일 동안 둡니다. 코드는 `server/visits.mjs`, 화면은 `public/edit-kit/stats.js`.
+- 쿠키를 쓰지 않고 IP 주소도 저장하지 않습니다. 접속 국가는 Cloudflare가 알려 주는 나라 코드만 남깁니다(2026-12-30 이후 배포부터). 기록은 D1 `visits` 표(`migrations/0006_visits.sql`, 없으면 첫 방문 때 자동으로 만듦)에 400일 동안 둡니다. 코드는 `server/visits.mjs`, 화면은 `public/edit-kit/stats.js`.
 
 ### 개발자용
 - 빌드 마지막에 `scripts/mark-editable.mjs` 가 `dist/` 의 글 칸(h1–h6, p, li, td 등)과 사진에 `data-e` 열쇠를 붙입니다. 열쇠는 원래 글로 만들기 때문에, 코드에서 그 글을 바꾸면 화면 편집으로 고친 내용은 더 이상 붙지 않고 코드의 글이 나옵니다.

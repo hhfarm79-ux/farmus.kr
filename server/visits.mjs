@@ -11,7 +11,7 @@ const MAX_PER_DAY = 300; // 한 사람이 하루에 남길 수 있는 기록 수
 export const RANGES = [7, 30, 90, 365];
 
 const CREATE = [
-  "CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, at INTEGER NOT NULL, visitor TEXT NOT NULL, path TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '')",
+  "CREATE TABLE IF NOT EXISTS visits (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, at INTEGER NOT NULL, visitor TEXT NOT NULL, path TEXT NOT NULL, title TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '', country TEXT NOT NULL DEFAULT '')",
   "CREATE INDEX IF NOT EXISTS idx_visits_day ON visits (day, visitor)",
 ];
 
@@ -55,6 +55,27 @@ async function visitorId(secret, day, ip, ua) {
 
 const noTable = (e) => /no such table/i.test(String(e?.message));
 
+// 접속 국가(country) 칸이 생기기 전에 만든 표라면 칸을 더하고 한 번 더 합니다.
+async function withCountry(db, run) {
+  try {
+    return await run();
+  } catch (e) {
+    if (!/no such column: "?country|no column named country/i.test(String(e?.message))) throw e;
+  }
+  try {
+    await db.prepare("ALTER TABLE visits ADD COLUMN country TEXT NOT NULL DEFAULT ''").run();
+  } catch (e) {
+    if (!/duplicate column/i.test(String(e?.message))) throw e; // 동시에 온 다른 요청이 먼저 더했습니다.
+  }
+  return run();
+}
+
+// 접속한 나라: Cloudflare가 알려 주는 두 글자 코드. 'T1' = 토르(익명 접속), 'XX' = 알 수 없음
+export function countryOf(request) {
+  const code = String(request.cf?.country || request.headers.get("cf-ipcountry") || "").toUpperCase();
+  return /^[A-Z][A-Z0-9]$/.test(code) ? code : "XX";
+}
+
 // POST /api/visit
 export async function recordVisit(request, env, { admin, ip, now = Date.now() }) {
   const done = () => new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
@@ -82,12 +103,12 @@ export async function recordVisit(request, env, { admin, ip, now = Date.now() })
   const visitor = await visitorId(env.SESSION_SECRET, day, ip, ua);
   const insert = () =>
     env.DB.prepare(
-      "INSERT INTO visits (day, at, visitor, path, title, ref, device) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE (SELECT COUNT(*) FROM visits WHERE day = ?1 AND visitor = ?3) < ?8",
+      "INSERT INTO visits (day, at, visitor, path, title, ref, device, country) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?9 WHERE (SELECT COUNT(*) FROM visits WHERE day = ?1 AND visitor = ?3) < ?8",
     )
-      .bind(day, now, visitor, path, title, refOf(body.ref, host), deviceOf(ua), MAX_PER_DAY)
+      .bind(day, now, visitor, path, title, refOf(body.ref, host), deviceOf(ua), MAX_PER_DAY, countryOf(request))
       .run();
   try {
-    await insert();
+    await withCountry(env.DB, insert);
   } catch (e) {
     if (!noTable(e)) throw e;
     for (const sql of CREATE) await env.DB.prepare(sql).run();
@@ -103,11 +124,11 @@ export async function visitStats(db, daysParam, now = Date.now()) {
   const today = kstDay(now);
   const from = kstDay(now - (days - 1) * DAY_MS);
   const prevFrom = kstDay(now - (2 * days - 1) * DAY_MS);
-  const out = { ok: true, days, today, from, since: null, series: [], previous: null, pages: [], refs: [], devices: [], recent: [] };
+  const out = { ok: true, days, today, from, since: null, series: [], previous: null, pages: [], refs: [], devices: [], countries: [], countrySince: null, recent: [] };
   try {
     const q = (sql, ...args) => db.prepare(sql).bind(...args);
-    const [first, series, prev, pages, refs, devices, recent] = (
-      await db.batch([
+    const [first, series, prev, pages, refs, devices, recent, countries, countryFirst] = (
+      await withCountry(db, () => db.batch([
         q("SELECT MIN(day) AS day FROM visits"),
         q("SELECT day, COUNT(*) AS views, COUNT(DISTINCT visitor) AS visitors FROM visits WHERE day >= ? GROUP BY day ORDER BY day", from),
         q("SELECT COUNT(*) AS views, COUNT(DISTINCT day || visitor) AS visitors FROM visits WHERE day >= ? AND day < ?", prevFrom, from),
@@ -116,7 +137,10 @@ export async function visitStats(db, daysParam, now = Date.now()) {
         q("SELECT ref, COUNT(*) AS views FROM visits WHERE day >= ? AND ref <> 'internal' GROUP BY ref ORDER BY views DESC, ref LIMIT 200", from),
         q("SELECT device, COUNT(DISTINCT day || visitor) AS visitors FROM visits WHERE day >= ? GROUP BY device ORDER BY visitors DESC", from),
         q("SELECT at, path, title, ref, device FROM visits WHERE day >= ? ORDER BY id DESC LIMIT 50", from),
-      ])
+        // 국가를 기록하기 전의 방문(country = '')은 뺍니다.
+        q("SELECT country, COUNT(DISTINCT day || visitor) AS visitors FROM visits WHERE day >= ? AND country <> '' GROUP BY country ORDER BY visitors DESC, country LIMIT 20", from),
+        q("SELECT MIN(day) AS day FROM visits WHERE country <> ''"),
+      ]))
     ).map((r) => r.results || []);
     out.since = first[0]?.day || null;
     // 지난 기간 전체에 기록이 있을 때만 비교합니다.
@@ -125,6 +149,8 @@ export async function visitStats(db, daysParam, now = Date.now()) {
     out.pages = pages.map(({ last, ...p }) => p);
     out.refs = refs;
     out.devices = devices;
+    out.countries = countries;
+    out.countrySince = countryFirst[0]?.day || null;
     out.recent = recent;
   } catch (e) {
     if (!noTable(e)) throw e; // 아직 방문 기록이 하나도 없으면 빈 통계를 보냅니다.
@@ -161,7 +187,8 @@ export function statsPage() {
 <div class="cols">
 <section class="card"><h2>많이 본 페이지</h2><div id="pages"></div></section>
 <div><section class="card"><h2>들어온 경로</h2><div id="refs"></div></section>
-<section class="card"><h2>기기</h2><div id="devices"></div></section></div>
+<section class="card"><h2>기기</h2><div id="devices"></div></section>
+<section class="card"><h2>접속 국가</h2><div id="countries"></div><p id="country-note" class="card-note"></p></section></div>
 </div>
 <section class="card"><h2>최근 방문 기록</h2><div class="scroll"><table id="recent"></table></div></section>
 <p class="foot">방문자는 하루에 한 사람을 1명으로 셉니다. 여러 날을 볼 때는 날마다의 방문자를 더한 수입니다. 검색 로봇과 관리자로 로그인한 방문은 빠집니다. IP 주소는 저장하지 않고, 기록은 ${KEEP_DAYS}일 뒤 지워집니다.</p>

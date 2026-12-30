@@ -48,6 +48,9 @@ summary { cursor: pointer; color: var(--soft); padding: 6px 0; }
 .row .num { font-weight: 700; font-variant-numeric: tabular-nums; }
 .row i { display: block; height: 6px; margin-top: 4px; min-width: 3px; border-radius: 0 3px 3px 0; background: var(--bar); }
 
+.card-note { margin: 12px 0 0; color: var(--soft); font-size: 13px; }
+.card-note:empty { display: none; }
+
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }

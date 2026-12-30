@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { deviceOf, isBot, kstDay, refOf } from "../server/visits.mjs";
+import { countryOf, deviceOf, isBot, kstDay, refOf } from "../server/visits.mjs";
 
 test("날짜는 한국 시간 자정에 바뀐다", () => {
   assert.equal(kstDay(Date.parse("2026-12-25T14:59:59Z")), "2026-12-25");
@@ -25,4 +25,13 @@ test("로봇과 기기 구분", () => {
   assert.equal(deviceOf(iphone), "mobile");
   assert.equal(deviceOf(pc), "pc");
   assert.equal(deviceOf("Mozilla/5.0 (Linux; Android 14; SM-X710) Chrome/131.0 Safari/537.36"), "tablet");
+});
+
+test("접속 국가 코드", () => {
+  const req = (cf, header) => ({ cf, headers: new Headers(header ? { "cf-ipcountry": header } : {}) });
+  assert.equal(countryOf(req({ country: "KR" })), "KR");
+  assert.equal(countryOf(req(undefined, "us")), "US");
+  assert.equal(countryOf(req({ country: "T1" })), "T1");
+  assert.equal(countryOf(req(undefined)), "XX");
+  assert.equal(countryOf(req({ country: "<b>" })), "XX");
 });
