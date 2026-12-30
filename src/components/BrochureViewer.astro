@@ -65,7 +65,8 @@ const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
     grid-template-columns: minmax(0, 1fr);
     gap: var(--bv-gap);
     width: 100%;
-    max-width: 860px;
+    /* 가로 소개서: 한 쪽이 화면 안에 다 들어오는 만큼 크게 */
+    max-width: clamp(640px, calc((100svh - 260px) * 1.414), 1120px);
     margin-inline: auto;
   }
   .bv-portrait {
@@ -373,6 +374,58 @@ const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
     }
   }
 
+  /* 가로 소개서: 넓은 화면은 화살표를 종이 바깥에, 좁은 화면은 작게 여백 안에 둡니다 */
+  @media (min-width: 1280px) {
+    .bv:not(.bv-portrait, .is-full) .bv-stage {
+      overflow: visible;
+    }
+    .bv:not(.bv-portrait, .is-full) .bv-page {
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .bv:not(.bv-portrait, .is-full) .bv-prev {
+      left: -64px;
+    }
+    .bv:not(.bv-portrait, .is-full) .bv-next {
+      right: -64px;
+    }
+  }
+  @media (min-width: 721px) and (max-width: 1279px) {
+    .bv:not(.bv-portrait) .bv-arrow {
+      width: 36px;
+      height: 36px;
+    }
+    .bv:not(.bv-portrait) .bv-prev {
+      left: 5px;
+    }
+    .bv:not(.bv-portrait) .bv-next {
+      right: 5px;
+    }
+  }
+
+  /* 휴대폰의 가로 소개서: 화살표가 글을 가리지 않도록 그림 아래로 내리고, 확대는 더 크게 합니다 */
+  @media (max-width: 720px) {
+    .bv:not(.bv-portrait, .is-full) .bv-stage {
+      overflow: visible;
+      margin-bottom: 48px;
+    }
+    .bv:not(.bv-portrait, .is-full) .bv-page {
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .bv:not(.bv-portrait) .bv-arrow {
+      top: auto;
+      bottom: 6px;
+      translate: none;
+    }
+    .bv:not(.bv-portrait, .is-full) .bv-arrow {
+      bottom: -48px;
+    }
+    .bv:not(.bv-portrait).is-zoomed .bv-page.is-on {
+      width: 260%;
+    }
+  }
+
   /* 세로 소개서: 화살표가 글을 가리지 않도록 PC는 종이 바깥, 휴대폰은 맨 아래에 둡니다 */
   @media (min-width: 721px) {
     .bv-portrait:not(.is-full) .bv-stage {
@@ -441,8 +494,8 @@ const ratio = pages[0] ? `${pages[0].w} / ${pages[0].h}` : "1040 / 720";
       zoomBtn.setAttribute("aria-pressed", String(on));
       zoomBtn.textContent = on ? "축소" : "확대";
       requestAnimationFrame(() => {
-        // 확대하면 가운데부터 보여 줍니다.
-        stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+        // 확대하면 세로 소개서는 가운데, 가로 소개서는 글이 시작하는 왼쪽부터 보여 줍니다.
+        stage.scrollLeft = root.classList.contains("bv-portrait") ? (stage.scrollWidth - stage.clientWidth) / 2 : 0;
         stage.scrollTop = 0;
       });
     }
