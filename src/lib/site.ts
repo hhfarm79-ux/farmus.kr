@@ -7,8 +7,8 @@ export const contact = {
   phoneHref: "tel:+827081501117",
   email: "farmus@farmus.kr",
   emailHref: "mailto:farmus@farmus.kr",
-  hq: "서울시 강남구 역삼로 140",
-  branch: "전북 무주군 안성면 덕산로 269",
+  hq: "전북 무주군 안성면 덕산로 269",
+  branch: "서울 강남구 역삼로 140",
 };
 
 export const sns = [

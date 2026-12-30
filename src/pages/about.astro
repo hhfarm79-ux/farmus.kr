@@ -113,8 +113,9 @@ const description = "팜어스가 농업매니지먼트를 시작한 이유, 윤
           <tr><th>변경일</th><td>2025년 4월 25일</td></tr>
           <tr><th>이전 상호</th><td>팜어스 농업회사법인 주식회사</td></tr>
           <tr><th>전화</th><td><a href={contact.phoneHref}>{contact.phone}</a></td></tr>
-          <tr><th>본사</th><td>{contact.hq}</td></tr>
-          <tr><th>지사</th><td>{contact.branch}</td></tr>
+          {/* data-e 고정: 화면 편집(/edit)으로 고친 내용이 이 두 칸에 계속 붙게 합니다 */}
+          <tr><th>본사</th><td data-e="t3d09b30569">{contact.hq}</td></tr>
+          <tr><th>지사</th><td data-e="t2c7ac5a12c">{contact.branch}</td></tr>
         </tbody>
       </table>
     </div>
