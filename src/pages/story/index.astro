@@ -2,11 +2,16 @@
 import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
 import StoryNav from "../../components/StoryNav.astro";
+import YouTubeLogo from "../../components/YouTubeLogo.astro";
 import organic from "../../data/organic.json";
 import { storyRows, SHOW } from "../../lib/story";
+import { fitLine } from "../../lib/youtube";
 
-const description = "FARMUS TV, ORGANIC STORY, 청년여수영농조합법인, Farm & Farmers. 팜어스의 이야기입니다.";
-const rows = storyRows();
+const description = "팜어스 농업매니지먼트, ORGANIC STORY, 청년여수영농조합법인, Farm & Farmers. 팜어스의 이야기입니다.";
+const rows = storyRows().map((row) => ({
+  ...row,
+  line: row.keepSize ? fitLine(row.items.map((item) => ({ wide: item.ratio === "wide" })), SHOW) : null,
+}));
 const thumb = (id: string, ratio: string) =>
   ratio === "tall" ? `https://i.ytimg.com/vi/${id}/oar2.jpg` : `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 const RATIO = { wide: 16 / 9, tall: 9 / 16, square: 1 } as const;
@@ -46,7 +51,14 @@ const dateLabel = (d: string) => (d ? d.slice(0, 10).replaceAll("-", ".") : "");
           <div class="story-row-head">
             <div>
               {row.en && <p class="eyebrow">{row.en}</p>}
-              <h2 class={row.labelClass}><a href={row.href}>{row.label}</a></h2>
+              {row.logo === "youtube" ? (
+                <div class="story-logo">
+                  <YouTubeLogo />
+                  <h2 class={row.labelClass}><a href={row.href}>{row.label}</a></h2>
+                </div>
+              ) : (
+                <h2 class={row.labelClass}><a href={row.href}>{row.label}</a></h2>
+              )}
               <p class="muted">{row.desc}</p>
             </div>
             <div class="story-row-tools">
@@ -55,9 +67,9 @@ const dateLabel = (d: string) => (d ? d.slice(0, 10).replaceAll("-", ".") : "");
               <a class="more" href={row.href}>더보기</a>
             </div>
           </div>
-          <div class="story-strip" style={fit(row.items)}>
-            {row.items.map((item) => (
-              <article class={`s-item ${item.ratio}${item.kind === "text" ? " text" : ""}`} data-id={item.id} data-date={item.date}>
+          <div class={`story-strip${row.keepSize ? " keep-size" : ""}`} style={fit(row.items)}>
+            {row.items.map((item, i) => (
+              <article class={`s-item ${item.ratio}${item.kind === "text" ? " text" : ""}`} data-id={item.id} data-date={item.date} hidden={row.line ? !row.line.includes(i) : undefined}>
                 {item.kind === "video" ? (
                   <button class="yt s-media" type="button" data-yt={item.yt} aria-label={`${item.title} 재생`}>
                     <img src={thumb(item.yt!, item.ratio)} data-fallback={`https://i.ytimg.com/vi/${item.yt}/hqdefault.jpg`} alt="" loading="lazy" />

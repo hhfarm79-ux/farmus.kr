@@ -1,6 +1,6 @@
 // 이야기 > 전체: 관리자 글(D1)을 붙이고, 게시판 설정(메뉴 순서·고정 글)을 적용합니다.
 // 화면 편집(/edit/story)에서 관리자로 로그인해 있으면 "게시판 설정" 버튼으로 순서를 바꾸고 글을 고정합니다.
-import { loadLatest } from "../lib/youtube";
+import { fitLine, loadLatest } from "../lib/youtube";
 
 const root = document.querySelector("#story-rows");
 const SHOW = Number(root?.dataset.show || 5);
@@ -135,11 +135,16 @@ function apply(conf) {
       const p = pins.indexOf(el.dataset.id);
       return p === -1 ? 1000 + base.indexOf(el.dataset.id) : p;
     };
-    items.sort((a, b) => pos(a) - pos(b)).forEach((el, i) => {
+    items.sort((a, b) => pos(a) - pos(b));
+    // 크기를 지키는 줄은 칸 수(가로 영상 3칸)로, 나머지는 개수로 자릅니다.
+    const line = strip.classList.contains("keep-size")
+      ? fitLine(items.map((el) => ({ wide: el.classList.contains("wide"), pinned: pins.includes(el.dataset.id) })), SHOW)
+      : null;
+    items.forEach((el, i) => {
       const pinned = pins.includes(el.dataset.id);
       el.classList.toggle("pinned", pinned);
       el.querySelector(".s-pin")?.setAttribute("aria-pressed", String(pinned));
-      el.hidden = !editing && i >= SHOW;
+      el.hidden = !editing && (line ? !line.includes(i) : i >= SHOW);
       strip.append(el);
     });
     fitStrip(strip);

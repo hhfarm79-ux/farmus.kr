@@ -26,6 +26,10 @@ export interface StoryRow {
   desc: string;
   en?: string;
   labelClass?: string;
+  /** 제목 앞에 붙일 로고 */
+  logo?: "youtube";
+  /** 가로 영상이 섞여도 세로 영상 크기를 줄이지 않습니다(한 줄 = 세로 5칸, 가로는 3칸). */
+  keepSize?: boolean;
   /** 관리자 글(D1)에서 읽어 올 게시판 */
   live?: { board: string; category?: string; mode: "replace" | "merge"; order?: "asc" };
   /** 페이지가 열릴 때 /api/youtube 로 최신 영상을 다시 받습니다. 값은 제목 거르기(정규식, 빈 값이면 전부) */
@@ -60,7 +64,9 @@ export function storyRows(): StoryRow[] {
   return [
     {
       key: "tv",
-      label: "FARMUS TV",
+      label: "팜어스 농업매니지먼트",
+      logo: "youtube",
+      keepSize: true,
       href: "/story/tv",
       desc: "유튜브 채널의 최근 영상입니다.",
       youtube: "",

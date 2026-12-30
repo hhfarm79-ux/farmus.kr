@@ -63,3 +63,19 @@ export async function loadLatest(): Promise<LatestVideo[] | null> {
 
 /** 화면에 그려진 카드와 새 목록이 같은지 (영상 순서와 쇼츠/가로 모두) */
 export const cardKey = (videos: LatestVideo[]) => videos.map((v) => `${v.id}:${isWide(v) ? "w" : "s"}`).join(",");
+
+/**
+ * 한 줄에 보일 순서 번호. 앞에서부터 채우고, 남은 칸보다 넓은 것은 건너뜁니다.
+ * 고정한 것(pinned)은 칸이 넘쳐도 반드시 보입니다.
+ */
+export function fitLine(items: { wide: boolean; pinned?: boolean }[], slots: number) {
+  const shown: number[] = [];
+  let left = slots;
+  items.forEach((item, i) => {
+    const need = item.wide ? 3 : 1;
+    if (!item.pinned && need > left) return;
+    shown.push(i);
+    left -= need;
+  });
+  return shown;
+}

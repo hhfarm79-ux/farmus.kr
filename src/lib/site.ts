@@ -32,7 +32,7 @@ export const yeosu = { ko: "청년여수영농조합법인", en: "NEXT YEOSU AGR
 
 export const storyNav = [
   { href: "/story", label: "전체" },
-  { href: "/story/tv", label: "FARMUS TV" },
+  { href: "/story/tv", label: "팜어스 농업매니지먼트" },
   { href: "/story/organic", label: "ORGANIC STORY" },
   { href: "/story/yeosu", label: "청년여수영농조합법인", className: "yeosu-name" },
   { href: "/story/farmers", label: "Farm & Farmers" },

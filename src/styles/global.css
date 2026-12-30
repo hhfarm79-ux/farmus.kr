@@ -1067,8 +1067,27 @@ h4 {
   scrollbar-width: thin;
 }
 
-.story-rows.editing .story-strip {
+.story-rows.editing .story-strip,
+.story-strip.keep-size {
   --h: var(--h-base);
+}
+
+/* 가로 영상은 세로 영상 3칸과 그 사이 간격만큼 */
+.story-strip.keep-size .s-item.wide {
+  width: calc(var(--h) * 27 / 16 + var(--gap) * 2);
+}
+
+.story-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 1.35rem;
+}
+
+.story-logo .yt-logo {
+  flex: none;
+  width: auto;
+  height: 0.95em;
 }
 
 .s-item.text .s-title {
@@ -1095,7 +1114,7 @@ h4 {
 }
 
 /* 한 줄에 5개만 (스크립트가 없을 때도) */
-.story-rows:not(.editing) .s-item:nth-child(n + 6) {
+.story-rows:not(.editing) .story-strip:not(.keep-size) .s-item:nth-child(n + 6) {
   display: none;
 }
 
@@ -1513,6 +1532,7 @@ details.faq-item summary {
 
   /* 좁은 화면에서는 줄을 옆으로 밀어 봅니다. 가로 영상이 화면 폭의 85%가 되는 높이입니다. */
   .story-strip,
+  .story-strip.keep-size,
   .story-rows.editing .story-strip {
     --h: calc(100cqw * 0.85 * 9 / 16);
   }
