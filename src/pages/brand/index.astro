@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import PageHero from "../../components/PageHero.astro";
+import BrandGrid from "../../components/BrandGrid.astro";
 import YouTube from "../../components/YouTube.astro";
 import brands from "../../data/brands.json";
 import videos from "../../data/videos.json";
@@ -34,6 +35,8 @@ const description = "고흥해풍쌀, 산청곶감, Fruit Kid, OXXO, MR.CHEF, �
       <div class="cards">
         {videos.tv.map((video) => <YouTube id={video.youtube} title={video.title} caption={false} />)}
       </div>
+
+      <BrandGrid />
     </div>
   </section>
 </Base>
