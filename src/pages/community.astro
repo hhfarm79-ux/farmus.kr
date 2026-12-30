@@ -30,24 +30,9 @@ const description = "팜어스 공지사항, 유튜브, 인스타그램, 페이�
     </div>
   </section>
 
-  <PageHero
-    en="Community"
-    title="보고, 전화하고, 같이 정합니다"
-  />
-
-  <section class="section" id="phone" style="padding-top:0">
-    <div class="wrap">
-      <div class="phone-block">
-        <p class="eyebrow">전화 문의</p>
-        <h2>협업과 안내는 전화로 받습니다</h2>
-        <p class="contact-lines"><a class="phone-number" href={contact.phoneHref} aria-label={`전화 걸기 ${contact.phone}`}>{contact.phone}</a><span class="contact-sep" aria-hidden="true">|</span><a class="phone-number contact-email" href={contact.emailHref} aria-label={`이메일 보내기 ${contact.email}`}>{contact.email}</a></p>
-        <p class="muted">모바일에서는 번호를 누르면 바로 연결됩니다. 평일에 연락 주세요.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="section band">
     <div class="wrap">
+      <p class="eyebrow">Community</p>
       <div class="yt-head">
         <svg viewBox="0 0 29 20" role="img" aria-label="유튜브">
           <path fill="#FF0033" d="M14.4848 20C14.4848 20 23.5695 20 25.8229 19.4C27.0917 19.06 28.0459 18.08 28.3808 16.87C29 14.65 29 9.98 29 9.98C29 9.98 29 5.34 28.3808 3.14C28.0459 1.9 27.0917 0.94 25.8229 0.61C23.5695 0 14.4848 0 14.4848 0C14.4848 0 5.42037 0 3.17711 0.61C1.9286 0.94 0.954148 1.9 0.59888 3.14C0 5.34 0 9.98 0 9.98C0 9.98 0 14.65 0.59888 16.87C0.954148 18.08 1.9286 19.06 3.17711 19.4C5.42037 20 14.4848 20 14.4848 20Z"/>
@@ -70,5 +55,22 @@ const description = "팜어스 공지사항, 유튜브, 인스타그램, 페이�
       </div>
     </div>
   </section>
+
+  <div class="contact-end">
+    <PageHero
+      title="보고, 전화하고, 같이 정합니다"
+    />
+
+    <section class="section" id="phone" style="padding-top:0">
+      <div class="wrap">
+        <div class="phone-block">
+          <p class="eyebrow">전화 문의</p>
+          <h2>협업과 안내는 전화로 받습니다</h2>
+          <p class="contact-lines"><a class="phone-number" href={contact.phoneHref} aria-label={`전화 걸기 ${contact.phone}`}>{contact.phone}</a><span class="contact-sep" aria-hidden="true">|</span><a class="phone-number contact-email" href={contact.emailHref} aria-label={`이메일 보내기 ${contact.email}`}>{contact.email}</a></p>
+          <p class="muted">모바일에서는 번호를 누르면 바로 연결됩니다. 평일에 연락 주세요.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 </Base>
 <script src="../scripts/live-board.js"></script>

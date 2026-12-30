@@ -1609,11 +1609,16 @@ details.faq-item summary {
 
 /* 소통 > 맨 위 공지사항 */
 .notice-top {
-  padding: 2.4rem 0 0.4rem;
+  padding: 2.4rem 0 clamp(2.4rem, 5vw, 4rem);
 }
 
 .notice-top .section-head {
   align-items: flex-start;
+}
+
+/* 소통 화면 맨 아래 문의: 바로 위 SNS 구역의 아래 여백이 있어 위 여백은 두지 않음 */
+.contact-end .page-hero {
+  padding-top: 0;
 }
 
 /* 소통 화면의 유튜브 제목: 글씨는 「공지사항」과 같은 크기, 로고는 글씨 높이에 맞춤 */
@@ -1621,7 +1626,7 @@ details.faq-item summary {
   display: flex;
   align-items: center;
   gap: 0.35em;
-  margin-bottom: 1.4rem;
+  margin: 0.2rem 0 1.4rem;
   font-size: clamp(1.8rem, 3vw, 2.6rem);
 }
 
